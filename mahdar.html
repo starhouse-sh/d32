@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>دائرة 32 - محاضر الجلسات الرسمية</title>
+<style>
+body{font-family:Tahoma;background:#eef2f7;margin:0;padding:10px}
+header{background:#0f1f3a;color:#fff;padding:12px;border-radius:10px;display:flex;justify-content:space-between}
+.card{background:#fff;padding:12px;border-radius:10px;margin-top:10px}
+.btn{cursor:pointer;border:none;border-radius:6px;font-weight:bold}
+
+/* CSS الرسمي اللي بعته */
+.mahdar-page{
+  padding:22px 35px;
+  min-height:1000px;
+  position:relative;
+  background:#fff;
+  color:#000;
+  font-size:13.5px;
+  line-height:2;
+  display:flex;
+  flex-direction:column;
+  page-break-after:always;
+  border:2px solid #333;
+  max-width:820px;
+  margin:10px auto;
+  font-family:'Traditional Arabic','Times New Roman',serif;
+  direction:rtl;
+}
+@media print{
+  @page{size:A4;margin:12mm}
+.mahdar-page{page-break-after:always;min-height:100vh;border:none}
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{position:absolute;top:0;left:0;right:0;width:100%}
+.no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+<div>⚖️ دائرة 32 - محاضر جلسات | العدد: <b id="cnt">0</b></div>
+<div><a href="index.html" style="color:#ffd966;text-decoration:none">📥 استيراد</a></div>
+</header>
+
+<div id="page-mahader" class="card no-print">
+<h2 style="text-align:center;background:#0A4A3C;color:#fff;padding:10px;border-radius:8px">📋 محاضر الجلسات - الطباعة الرسمية</h2>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#f8f9fa;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:12px">
+  <div><label>تاريخ الجلسة</label><br><input type="date" id="mhDate" style="padding:8px;border-radius:6px;border:1px solid #ccc"></div>
+  <button onclick="searchMahader()" class="btn" style="background:#C9A227;color:#000;padding:9px 16px">🔍 عرض الرولات</button>
+  <div id="mhCount" style="font-weight:bold;color:#0A2342;margin-right:15px"></div>
+</div>
+
+<div id="datesList"></div>
+
+<div id="mhControls" style="display:none;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;background:#eef2ff;padding:10px;border-radius:8px">
+  <button onclick="mhPrev()" class="btn" style="padding:8px 12px;border:1px solid #ccc;background:#fff">⬅️ السابق</button>
+  <button onclick="mhNext()" class="btn" style="padding:8px 12px;border:1px solid #ccc;background:#fff">التالي ➡️</button>
+  <span id="mhNavInfo" style="padding:8px;font-weight:bold"></span>
+  <div style="flex:1"></div>
+  <button onclick="printCurrentMahdar()" class="btn" style="background:#0A2342;color:#fff;padding:8px 14px">🖨️ طباعة الحالي</button>
+  <button onclick="printAllMahader()" class="btn" style="background:#C9A227;color:#000;padding:8px 14px">🖨️ طباعة الكل (<span id="mhPrintCount">0</span>)</button>
+  <button onclick="openEditHay2aModal()" class="btn" style="background:#0A4A3C;color:#fff;padding:8px 14px">✏️ تعديل الهيئة</button>
+</div>
+</div>
+
+<div id="printArea">
+<div id="mhDisplay" style="min-height:650px;max-width:820px;margin:0 auto"></div>
+</div>
+
+<!-- مودال تعديل الهيئة -->
+<div id="hay2aModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;justify-content:center;align-items:center">
+  <div style="background:#fff;padding:20px;border-radius:10px;max-width:500px;width:90%;direction:rtl">
+    <h3 style="text-align:center;margin-bottom:15px">✏️ تعديل هيئة المحكمة</h3>
+    <label>رئيس المحكمة (A):<br><input id="edit_judgeA" style="width:100%;padding:8px;border:1px solid #333;margin-bottom:10px"></label>
+    <label>العضو اليمين (B):<br><input id="edit_judgeB" style="width:100%;padding:8px;border:1px solid #333;margin-bottom:10px"></label>
+    <label>العضو اليسار (C):<br><input id="edit_judgeC" style="width:100%;padding:8px;border:1px solid #333;margin-bottom:10px"></label>
+    <label>رئيس النيابة:<br><input id="edit_neyaba" style="width:100%;padding:8px;border:1px solid #333;margin-bottom:10px"></label>
+    <label>أمين السر:<br><input id="edit_amin" style="width:100%;padding:8px;border:1px solid #333;margin-bottom:10px"></label>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:15px">
+      <button onclick="saveHay2aModal()" style="background:#0A4A3C;color:#fff;padding:10px 20px;border:none;border-radius:6px;font-weight:bold">💾 حفظ</button>
+      <button onclick="closeHay2aModal()" style="background:#ccc;padding:10px 20px;border:none;border-radius:6px">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== تحميل البيانات =====
+var DATA=[];
+try{
+DATA=JSON.parse(localStorage.getItem('D32_V3')||'[]');
+if(!DATA.length) DATA=JSON.parse(localStorage.getItem('D32_FINAL')||'[]');
+}catch(e){}
+document.getElementById('cnt').textContent=DATA.length;
+
+// تحويل البيانات المسطحة لصيغة jalsat عشان كودك يشتغل مع الكود القديم
+function parseDateStr(s){
+if(!s) return null;
+s=s.toString().trim();
+var nums=s.match(/\d+/g); if(!nums||nums.length<3) return null;
+var d=parseInt(nums[0]), mo=parseInt(nums[1]), y=parseInt(nums[2]);
+if(d>1000){ y=d; d=parseInt(nums[2]); mo=parseInt(nums[1]);}
+return {d:d, mo:mo, y:y, str: (String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+y)};
+}
+ // لو DATA مسطحة نحولها للشكل اللي كودك متوقعه
+DATA=DATA.map(a=>{
+if(a.jalsat) return a;
+return {
+id: (a.raqm+'/'+(a.sana||a.sanaQ)),
+raqm: a.raqm,
+sana: a.sana||a.sanaQ,
+mostanef: a.most||a.mostanef||'',
+ded: a.ded||'',
+zawgy: 1,
+jalsat: [{tarikh: a.galsa||a.tar||'', qarar: a.qar||'', isMahgoz: (a.qar||'').includes('حكم') || (a.qar||'').includes('حجز')}],
+dammIsMain: false,
+linkedAppeals: []
+};
+});
+
+// ===== كودك كاملا بدون تعديل =====
+let mahaderList = [];
+let mahaderIdx = 0;
+let mahaderDateStr = '';
+let mahaderDayName = '';
+
+function searchMahader(){
+  const dInputEl = document.getElementById('mhDate');
+  if(!dInputEl) return;
+  const dInput = dInputEl.value;
+  if(!dInput){ alert('اختر تاريخ الجلسة'); return; }
+  const d = new Date(dInput);
+  const dayNames = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  mahaderDayName = dayNames[d.getDay()];
+  mahaderDateStr = dInput;
+  const target = {d:d.getDate(), mo:d.getMonth()+1, y:d.getFullYear()};
+  let filtered = [];
+  try{
+    DATA.forEach((appeal)=>{
+      if((appeal.zawgy??1)===0) return;
+      if(!appeal.jalsat) return;
+      appeal.jalsat.forEach((j)=>{
+        const pd = parseDateStr(j.tarikh);
+        if(!pd) return;
+        if(!(pd.d==target.d && pd.mo==target.mo && pd.y==target.y)) return;
+        const qararText = (j.qarar||'');
+        const isMahgoz = j.isMahgoz || qararText.includes('للحكم') || qararText.includes('محجوز');
+        if(isMahgoz) return;
+        filtered.push(appeal);
+      });
+    });
+    filtered = [...new Map(filtered.map(a=>[a.id||a.raqm+'/'+a.sana, a])).values()];
+    filtered.sort((a,b)=>(parseInt(a.raqm)||0)-(parseInt(b.raqm)||0));
+  }catch(e){ console.error(e); filtered=[]; }
+
+  mahaderList = filtered;
+  mahaderIdx = 0;
+  const dispDateReverse = target.y+'/'+target.mo+'/'+target.d;
+  document.getElementById('mhPrintCount').textContent = filtered.length;
+  const countEl = document.getElementById('mhCount');
+  if(countEl){
+    countEl.textContent = filtered.length>0? 'عدد الرولات الخاصة بجلسة '+dispDateReverse+': '+filtered.length+' - '+mahaderDayName : 'لا يوجد رولات في تاريخ '+dispDateReverse;
+  }
+  document.getElementById('mhControls').style.display = filtered.length>0?'flex':'none';
+  if(filtered.length>0) renderMahdar();
+  else document.getElementById('mhDisplay').innerHTML='<div style="text-align:center;padding:40px">لا يوجد رولات في هذا التاريخ</div>';
+}
+
+function getDairaForMahdar(){
+  try{
+    const s = JSON.parse(localStorage.getItem('dairaSettings')||localStorage.getItem('D32_HAY2A')||'{}');
+    return {
+      num: s.dairaNo || s.num || '32',
+      judge1: (s.judges && s.judges.A) || s.A || '',
+      judge2: (s.judges && s.judges.B) || s.B || '',
+      judge3: (s.judges && s.judges.C) || s.C || '',
+      neyaba: s.neyaba || '',
+      amin: s.amin || ''
+    };
+  }catch(e){ return {num:'32',judge1:'',judge2:'',judge3:'',neyaba:'',amin:''}; }
+}
+
+function buildMahdarHTML(ap, idx){
+  const info = getDairaForMahdar();
+  let dateReverse = mahaderDateStr;
+  try{ const p=mahaderDateStr.split('-'); dateReverse = p[2]+'/'+p[1]+'/'+p[0]; }catch(e){}
+  let raqmSana = ap.raqm+' / '+ap.sana;
+  if(ap.dammIsMain && ap.linkedAppeals) raqmSana = ap.linkedAppeals.map(x=> x.raqm+' / '+x.sana).join(' + ');
+  const mostanef = (ap.mostanef||'').trim() || '........................';
+  const mostanefDid = (ap.ded||'').trim() || '........................';
+  const currentYear = new Date().getFullYear();
+
+  return `
+<div class="mahdar-page">
+<div>
+  <div style="text-align:center;font-weight:bold;font-size:13px;line-height:1.7;margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between"><div>محكمة استئناف القاهرة</div><div>محضر جلسة الدائرة ${info.num} أحوال</div><div>${idx+1} : رول</div></div>
+    <div style="display:flex;justify-content:space-between"><div>مأمورية القاهرة الجديدة</div><div>${mahaderDayName} الموافق ${dateReverse}</div><div>أحوال</div></div>
+  </div>
+  <div style="font-size:13px;line-height:2.1;margin-bottom:14px">
+    <div>بالجلسة المنعقدة علنا بسرايا المحكمة في يوم ${mahaderDayName} الموافق ${dateReverse}</div>
+    <div style="display:flex;justify-content:space-between"><span>برئاسة السيد الأستاذ المستشار / ${info.judge1}</span><span style="font-weight:bold">رئيس المحكمة</span></div>
+    <div style="display:flex;justify-content:space-between"><span>وعضوية السادة القضاة / ${info.judge2} &nbsp; و / ${info.judge3}</span><span style="font-weight:bold">الرؤساء بالمحكمة</span></div>
+    <div style="display:flex;justify-content:space-between"><span>وحضور السيد الأستاذ / ${info.neyaba}</span><span style="font-weight:bold">رئيس النيابة</span></div>
+    <div style="display:flex;justify-content:space-between"><span>وحضور السيد / ${info.amin}</span><span style="font-weight:bold">أمين السر</span></div>
+  </div>
+  <div style="text-align:center;margin:14px 0">في الاستئناف رقم <b>${raqmSana}</b></div>
+  <div style="border:1px dashed #ccc;padding:8px;background:#fafafa">المرفوع من : <b>${mostanef}</b> ضد <b>${mostanefDid}</b></div>
+  <div style="margin-top:18px;line-height:2.5">
+    <div>يحضر عن المستأنف (1) <span style="border-bottom:1px solid #000;min-width:200px;display:inline-block"></span> توكيل <span style="border-bottom:1px solid #000;min-width:100px;display:inline-block"></span></div>
+    <div style="border-bottom:1px solid #000;height:30px"></div><div style="border-bottom:1px solid #000;height:30px"></div><div style="border-bottom:1px solid #000;height:30px"></div>
+    <div style="margin-top:20px">يحضر عن المستأنف ضده (2) <span style="border-bottom:1px solid #000;min-width:200px;display:inline-block"></span> توكيل <span style="border-bottom:1px solid #000;min-width:100px;display:inline-block"></span></div>
+    <div style="border-bottom:1px solid #000;height:30px"></div><div style="border-bottom:1px solid #000;height:30px"></div>
+  </div>
+</div>
+<div style="margin-top:auto;padding-top:25px">
+  <div style="text-align:center;font-weight:bold">المحكمة</div>
+  <div style="text-align:center">لجلسة __ / __ / ${currentYear}</div>
+  <div style="display:flex;justify-content:space-between;font-weight:bold;border-top:1px solid #000;padding-top:10px"><div>أمين السر</div><div>رئيس المحكمة</div></div>
+</div>
+</div>`;
+}
+
+function renderMahdar(){
+  const ap = mahaderList[mahaderIdx];
+  if(!ap) return;
+  document.getElementById('mhDisplay').innerHTML = buildMahdarHTML(ap, mahaderIdx);
+  document.getElementById('mhNavInfo').textContent = 'رول '+(mahaderIdx+1)+' من '+mahaderList.length;
+}
+function mhPrev(){ if(mahaderIdx>0){ mahaderIdx--; renderMahdar(); } }
+function mhNext(){ if(mahaderIdx < mahaderList.length-1){ mahaderIdx++; renderMahdar(); } }
+
+function printCurrentMahdar(){
+  const htmlContent = buildMahdarHTML(mahaderList[mahaderIdx], mahaderIdx);
+  const w = window.open('', '_blank');
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>محضر</title><style>@page{size:A4;margin:12mm} body{font-family:Traditional Arabic,serif;direction:rtl}.mahdar-page{border:none}</style></head><body>'+htmlContent+'<script>setTimeout(()=>window.print(),300);<\\/script></body></html>');
+  w.document.close();
+}
+function printAllMahader(){
+  let allHTML = ''; mahaderList.forEach((ap,i)=>{ allHTML += buildMahdarHTML(ap,i); });
+  const w = window.open('', '_blank');
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>محاضر '+mahaderDateStr+'</title><style>@page{size:A4;margin:12mm} body{font-family:Traditional Arabic,serif;direction:rtl}.mahdar-page{page-break-after:always;border:none}</style></head><body>'+allHTML+'<script>setTimeout(()=>window.print(),500);<\\/script></body></html>');
+  w.document.close();
+}
+function openEditHay2aModal(){
+  let s = JSON.parse(localStorage.getItem('dairaSettings')||localStorage.getItem('D32_HAY2A')||'{}');
+  document.getElementById('edit_judgeA').value = (s.judges?.A)||s.A||'';
+  document.getElementById('edit_judgeB').value = (s.judges?.B)||s.B||'';
+  document.getElementById('edit_judgeC').value = (s.judges?.C)||s.C||'';
+  document.getElementById('edit_neyaba').value = s.neyaba||'';
+  document.getElementById('edit_amin').value = s.amin||'';
+  document.getElementById('hay2aModal').style.display='flex';
+}
+function closeHay2aModal(){ document.getElementById('hay2aModal').style.display='none'; }
+function saveHay2aModal(){
+  let s = JSON.parse(localStorage.getItem('dairaSettings')||'{}');
+  if(!s.judges) s.judges={};
+  s.judges.A = document.getElementById('edit_judgeA').value.trim();
+  s.judges.B = document.getElementById('edit_judgeB').value.trim();
+  s.judges.C = document.getElementById('edit_judgeC').value.trim();
+  s.neyaba = document.getElementById('edit_neyaba').value.trim();
+  s.amin = document.getElementById('edit_amin').value.trim();
+  localStorage.setItem('dairaSettings', JSON.stringify(s));
+  localStorage.setItem('D32_HAY2A', JSON.stringify(s));
+  closeHay2aModal(); alert('✅ تم حفظ الهيئة'); renderMahdar();
+}
+</script>
+</body>
+</html>

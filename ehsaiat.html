@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>الإحصائية الشهرية - د32 - 3 ورقات</title>
+<style>
+body{font-family:Tahoma;background:#eef2f7;margin:0;padding:10px}
+header{background:#0f1f3a;color:#fff;padding:12px;border-radius:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card{background:#fff;padding:12px;border-radius:10px;margin-top:10px;overflow:auto}
+.btn{padding:7px 14px;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.btn-navy{background:#0f1f3a;color:#fff}.btn-green{background:#0a7a42;color:#fff}.btn-gray{background:#ddd}
+.input{padding:7px;border:1px solid #bbb;border-radius:6px}
+.paper{border:2px solid #0f1f3a;margin-top:15px;padding:15px;background:#fff;border-radius:8px;page-break-after:always}
+.paper h2{text-align:center;background:#0f1f3a;color:#C9A227;padding:8px;border-radius:6px;margin:0 0 10px 0;font-size:15px}
+.paper h3{background:#fff3cd;padding:6px;border-radius:6px;font-size:13px;margin:10px 0 6px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid #888;padding:6px;font-size:11px;text-align:center}
+th{background:#0f1f3a;color:#fff}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stat-box{border:1px solid #ccc;border-radius:8px;padding:8px;text-align:center;background:#f9f9f9}
+.stat-box b{font-size:18px;display:block;color:#0f1f3a}
+@media print{
+  body{background:#fff;padding:0}
+  header,.no-print{display:none}
+ .paper{border:1px solid #000;box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+<div>📊 الإحصائية الشهرية - 3 ورقات | <b id="cnt"></b> <span id="info" style="background:#fff;color:#0f1f3a;padding:4px 8px;border-radius:6px;font-size:12px;margin-right:8px"></span></div>
+<div class="no-print" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+<label>الشهر:</label>
+<select id="selMonth" class="input">
+<option value="1">1 - يناير</option><option value="2">2 - فبراير</option><option value="3">3 - مارس</option><option value="4">4 - أبريل</option><option value="5">5 - مايو</option><option value="6">6 - يونيو</option><option value="7">7 - يوليو</option><option value="8">8 - أغسطس</option><option value="9">9 - سبتمبر</option><option value="10">10 - أكتوبر</option><option value="11">11 - نوفمبر</option><option value="12">12 - ديسمبر</option>
+</select>
+<label>السنة:</label>
+<select id="selYear" class="input"><option>2024</option><option selected>2025</option><option>2026</option><option>2023</option></select>
+<button class="btn btn-navy" onclick="generate()">📊 عرض الإحصائية</button>
+<button class="btn btn-green" onclick="window.print()">🖨️ طباعة الـ 3 ورقات</button>
+</div>
+</header>
+
+<div id="papers"></div>
+
+<script>
+var DATA=JSON.parse(localStorage.getItem('D32_V3')||'[]');
+document.getElementById('cnt').textContent=DATA.length;
+document.getElementById('info').textContent=DATA.length? '✅ '+DATA.length+' قضية' : '❌ افتح index.html';
+
+function cleanDate(s){
+if(!s) return null;
+s=s.toString().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+var nums=s.match(/\d+/g); if(!nums||nums.length<3) return null;
+var d=parseInt(nums[0]), m=parseInt(nums[1]), y=parseInt(nums[2]);
+if(d>1000){ y=d; m=parseInt(nums[1]); d=parseInt(nums[2]); }
+return {d:d,m:m,y:y, str:String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y};
+}
+function isHokm(q){if(!q) return false; q=q.toLowerCase(); return q.includes('حجز للحكم')||q.includes('محجوزة')||q.includes('للحكم');}
+
+function generate(){
+var mo=parseInt(document.getElementById('selMonth').value);
+var yr=parseInt(document.getElementById('selYear').value);
+var list=DATA.filter(function(x){
+var cd=cleanDate(x.tar||x.galsa||'');
+if(!cd) return false;
+return cd.m==mo && cd.y==yr;
+});
+
+if(!list.length){
+document.getElementById('papers').innerHTML='<div class="card" style="color:red;text-align:center">❌ لا يوجد قضايا في '+mo+'/'+yr+'</div>';
+return;
+}
+
+// إحصائيات عامة
+var total=list.length;
+var hokm=0, mot=0, taaid=0, ta3dil=0, elghaa=0, tamhidi=0, i3ada=0, tahqiq=0, estigwab=0, teb=0, khobara=0, waqf=0;
+for(var i=0;i<list.length;i++){
+var q=(list[i].qar||'').toLowerCase();
+if(isHokm(list[i].qar)||list[i].mantouq||list[i].hala=='حكم') hokm++; else mot++;
+if(q.includes('تأييد')||q.includes('رفض وتأييد')) taaid++;
+if(q.includes('تعديل')) ta3dil++;
+if(q.includes('إلغاء')) elghaa++;
+if(q.includes('تحقيق')) tahqiq++;
+if(q.includes('استجواب')) estigwab++;
+if(q.includes('طب شرعي')) teb++;
+if(q.includes('خبراء')) khobara++;
+if(q.includes('وقف تعليقي')||q.includes('وقف')) waqf++;
+if(q.includes('إعادة')||q.includes('اعادة')) i3ada++;
+}
+tamhidi=tahqiq+estigwab+teb+khobara+waqf;
+
+// توزيع القضاة
+var mapJudge={};
+for(var i=0;i<list.length;i++){var c=(list[i].code||list[i].codeQady||'بدون').trim(); mapJudge[c]=(mapJudge[c]||0)+1;}
+
+// توزيع الأيام
+var mapDay={};
+for(var i=0;i<list.length;i++){var cd=cleanDate(list[i].tar||''); if(!cd) continue; mapDay[cd.str]=(mapDay[cd.str]||0)+1;}
+
+// === بناء الـ 3 ورقات ===
+var html='';
+
+// ورقة 1 - مجمعة
+html+='<div class="paper"><h2>الورقة الأولى - الإحصائية الشهرية المجمعة - دائرة 32 - شهر '+mo+' / سنة '+yr+'</h2>';
+html+='<div class="stat-grid">';
+html+='<div class="stat-box"><b>'+total+'</b>إجمالي المتداول</div>';
+html+='<div class="stat-box"><b>'+hokm+'</b>محجوز للحكم / أحكام</div>';
+html+='<div class="stat-box"><b>'+mot+'</b>متداول باقي</div>';
+html+='<div class="stat-box"><b>'+taaid+'</b>تأييد</div>';
+html+='<div class="stat-box"><b>'+ta3dil+'</b>تعديل</div>';
+html+='<div class="stat-box"><b>'+elghaa+'</b>إلغاء</div>';
+html+='<div class="stat-box"><b>'+tamhidi+'</b>تمهيدي</div>';
+html+='<div class="stat-box"><b>'+i3ada+'</b>إعادة مرافعة</div>';
+html+='</div>';
+
+html+='<h3>تفصيل التمهيدي:</h3><table><tr><th>تحقيق</th><th>استجواب</th><th>طب شرعي</th><th>خبراء</th><th>وقف تعليقي</th><th>الإجمالي</th></tr>';
+html+='<tr><td>'+tahqiq+'</td><td>'+estigwab+'</td><td>'+teb+'</td><td>'+khobara+'</td><td>'+waqf+'</td><td><b>'+tamhidi+'</b></td></tr></table>';
+
+html+='<h3>توزيع الجلسات اليومية خلال الشهر:</h3><table><tr><th>التاريخ</th><th>عدد القضايا</th></tr>';
+Object.keys(mapDay).sort().forEach(function(d){ html+='<tr><td>'+d+'</td><td>'+mapDay[d]+'</td></tr>'; });
+html+='</table></div>';
+
+// ورقة 2 - القضاة
+html+='<div class="paper"><h2>الورقة الثانية - توزيع القضايا على القضاة - شهر '+mo+' / '+yr+'</h2>';
+html+='<table><tr><th>م</th><th>كود القاضي / العضو</th><th>عدد القضايا</th><th>النسبة</th><th>أحكام</th><th>متداول</th></tr>';
+var idx=1;
+for(var k in mapJudge){
+var sub=list.filter(function(x){ return (x.code||x.codeQady||'بدون').trim()==k; });
+var h=sub.filter(function(x){ return isHokm(x.qar)||x.mantouq; }).length;
+html+='<tr><td>'+(idx++)+'</td><td>'+k+'</td><td>'+mapJudge[k]+'</td><td>'+(mapJudge[k]/total*100).toFixed(1)+'%</td><td>'+h+'</td><td>'+(mapJudge[k]-h)+'</td></tr>';
+}
+html+='<tr style="background:#fff3cd;font-weight:bold"><td colspan=2>الإجمالي</td><td>'+total+'</td><td>100%</td><td>'+hokm+'</td><td>'+mot+'</td></tr>';
+html+='</table></div>';
+
+// ورقة 3 - تفصيلي أحكام
+html+='<div class="paper"><h2>الورقة الثالثة - تفصيل الأحكام والقرارات - شهر '+mo+' / '+yr+'</h2>';
+html+='<h3>1- الأحكام القطعية:</h3><table><tr><th>النوع</th><th>العدد</th><th>النسبة من الأحكام</th></tr>';
+html+='<tr><td>تأييد</td><td>'+taaid+'</td><td>'+(hokm? (taaid/hokm*100).toFixed(1):0)+'%</td></tr>';
+html+='<tr><td>تعديل</td><td>'+ta3dil+'</td><td>'+(hokm? (ta3dil/hokm*100).toFixed(1):0)+'%</td></tr>';
+html+='<tr><td>إلغاء</td><td>'+elghaa+'</td><td>'+(hokm? (elghaa/hokm*100).toFixed(1):0)+'%</td></tr>';
+html+='<tr style="background:#fff3cd"><td>إجمالي قطعي</td><td>'+(taaid+ta3dil+elghaa)+'</td><td>100%</td></tr></table>';
+
+html+='<h3>2- القرارات التمهيدية والإجرائية:</h3><table><tr><th>النوع</th><th>العدد</th></tr>';
+html+='<tr><td>تحقيق</td><td>'+tahqiq+'</td></tr><tr><td>استجواب</td><td>'+estigwab+'</td></tr><tr><td>طب شرعي</td><td>'+teb+'</td></tr><tr><td>خبراء</td><td>'+khobara+'</td></tr><tr><td>وقف تعليقي</td><td>'+waqf+'</td></tr><tr><td>إعادة للمرافعة</td><td>'+i3ada+'</td></tr>';
+html+='</table>';
+
+html+='<h3>3- كشف تفصيلي بالقضايا:</h3><table><tr><th>م</th><th>رقم / سنة</th><th>المستأنف</th><th>ضده</th><th>الكود</th><th>التاريخ</th><th>القرار</th></tr>';
+for(var i=0;i<list.length;i++){
+var x=list[i];
+html+='<tr><td>'+(i+1)+'</td><td>'+x.raqm+' / '+(x.sana||x.sanaQ)+'</td><td style="text-align:right;max-width:150px">'+(x.most||'')+'</td><td style="text-align:right;max-width:150px">'+(x.ded||'')+'</td><td>'+(x.code||'')+'</td><td>'+cleanDate(x.tar||'').str+'</td><td style="text-align:right">'+(x.qar||'')+'</td></tr>';
+}
+html+='</table></div>';
+
+document.getElementById('papers').innerHTML=html;
+}
+
+// تحميل أولي
+generate();
+</script>
+</body>
+</html>

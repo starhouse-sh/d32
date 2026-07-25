@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>V8.31 - نهائي قطعي + وردت</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma;margin:0;padding:0}
+body{background:#0f172a;direction:rtl;padding:8px}
+header{background:#0f1f3a;color:#C9A227;padding:10px 14px;border-radius:10px;border:2px solid #C9A227;display:flex;justify-content:space-between}
+.card{background:#fff;padding:10px;border-radius:10px;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{flex:1;padding:12px;border:2px solid #000;border-radius:10px;cursor:pointer;font-weight:bold;background:#e2e8f0;font-size:13px}
+.tab.active{background:#C9A227}
+.btn{padding:7px 12px;border:2px solid #000;border-radius:6px;cursor:pointer;font-weight:bold;font-size:11px;margin:2px}
+.btn-navy{background:#0A2342;color:#fff}.btn-gold{background:#C9A227;color:#000}.btn-print{background:#fff}.btn-auto{background:#16a34a;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{padding:7px 3px;font-size:11px;border:1px solid #000;font-weight:bold;text-align:center;background:#e67e22}
+td{padding:5px 3px;border:1px solid #000;font-size:11px;text-align:center}
+
+.mo3eed-paper{border:1.3px solid #000;background:#fff;padding:5px 6px;width:100%;min-height:185px;font-size:11.5px;line-height:1.45;display:flex;flex-direction:column;text-align:center;font-weight:bold}
+.mo3eed-paper div{border-bottom:0.9px solid #000;padding:3.5px 0;text-align:center;flex-shrink:0}
+.mo3eed-paper div:last-child{border-bottom:none}
+.top-row{display:flex;justify-content:space-between}
+.hokm-box{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 3px!important;border-bottom:0.9px solid #000;min-height:35px}
+.hokm-text{width:100%;word-break:break-word;white-space:normal;line-height:1.3}
+.sign-space{height:20px;min-height:20px;border-bottom:none!important}
+.page-9{page-break-after:always;display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(195px, auto);gap:14px;height:96vh;margin-bottom:10px;align-items:start}
+.page-9:last-child{page-break-after:auto}
+@media print{.no-print{display:none!important} header{display:none!important} body{background:#fff;padding:0;margin:0}.card{border:none;padding:0}.page-9{height:97vh;gap:12px} @page{size:A4;margin:5mm}}
+</style>
+</head>
+<body>
+<header class="no-print"><div>📦 V8.31 نهائي | متداول <b id="cnt">0</b></div><div><button class="btn btn-gold" onclick="window.print()">🖨️ طباعة</button></div></header>
+<div class="card">
+<div class="tabs no-print">
+<button class="tab active" id="btn-dam" onclick="showTab('dam')">🔍 ضم</button>
+<button class="tab" id="btn-ersal" onclick="showTab('ersal')">📤 إرسال</button>
+<button class="tab" id="btn-mo3eed" onclick="showTab('mo3eed')">✉️ معيد</button>
+</div>
+
+<div id="tab-dam"><div class="no-print" style="background:#dbeafe;padding:8px;border:2px solid #3b82f6;display:flex;gap:8px"><b>ضم</b><button class="btn btn-navy" onclick="refreshData()">🔄 تحديث</button><button class="btn btn-auto" id="autoBtn" onclick="toggleAuto()">🟢 تلقائي</button><span id="damCount"></span></div><table><thead><tr><th>م</th><th>رقم الاستئناف</th><th>المستأنف</th><th>المبتدئ</th><th>أسرة</th><th>تاريخ الحكم</th><th>أول جلسة</th><th>القادمة</th></tr></thead><tbody id="damBody"></tbody></table></div>
+
+<div id="tab-ersal" style="display:none"><div class="no-print" style="background:#dcfce7;padding:10px;border:2px solid #22c55e;display:flex;gap:8px;align-items:center;flex-wrap:wrap">تاريخ الحكم: <input id="ersal_d" type="number" placeholder="يوم" style="width:50px;padding:7px"> / <input id="ersal_m" type="number" placeholder="شهر" style="width:50px;padding:7px"> / <input id="ersal_y" type="number" style="width:70px;padding:7px" value="2026"><button class="btn btn-navy" onclick="loadErsal()">بحث قطعي + وردت فقط</button><button class="btn btn-print" onclick="window.print()">🖨️ طباعة</button><span id="ersalCount"></span></div><table><thead><tr><th>م</th><th>الجزئي</th><th>سنة</th><th>أسرة</th><th>الاستئناف (رقم/سنة)</th><th>نوع الحكم</th></tr></thead><tbody id="ersalBody"></tbody></table></div>
+
+<div id="tab-mo3eed" style="display:none"><div class="no-print" style="background:#fef3c7;padding:10px;border:2px solid #f59e0b;display:flex;gap:8px;align-items:center;flex-wrap:wrap">تاريخ القطعي: <input id="mo3eed_d" type="number" placeholder="يوم" style="width:50px;padding:7px"> / <input id="mo3eed_m" type="number" placeholder="شهر" style="width:50px;padding:7px"> / <input id="mo3eed_y" type="number" placeholder="سنة" style="width:70px;padding:7px" value="2026"><button class="btn btn-navy" onclick="loadMo3eed()">بحث قطعي + وردت فقط</button><button class="btn btn-print" onclick="window.print()">🖨️ طباعة 9</button><span id="mo3eedCount"></span></div><div id="mo3eedGrid" style="margin-top:10px"></div></div>
+</div>
+
+<script>
+var DATA=[],AHKAM=[],autoOn=true;
+function toArabicNum(s){return String(s).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function getVal(obj,keys){for(var i=0;i<keys.length;i++){var k=keys[i];if(obj[k]!==undefined && obj[k]!=='' && obj[k]!==null) return obj[k];for(var p in obj){ if(p.trim()===k.trim()) return obj[p]; }}return '';}
+function loadFromStorage(){DATA=JSON.parse(localStorage.getItem('D32_V3')||'[]');AHKAM=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');document.getElementById('cnt').textContent=toArabicNum(DATA.length);}
+function toEn(s){return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');}
+function cleanDate(s){if(!s) return ''; s=String(s).replace(/-/g,'/').trim(); var m=s.match(/\d+/g); if(!m||m.length<3) return s; var d,mo,ye; if(m[0].length==4){ye=m[0];mo=m[1];d=m[2];} else{d=m[0];mo=m[1];ye=m[2];} return ye+'/'+('0'+mo).slice(-2)+'/'+('0'+d).slice(-2); }
+function getTriple(p){var d=document.getElementById(p+'_d').value,m=document.getElementById(p+'_m').value,y=document.getElementById(p+'_y').value; if(!d||!m||!y) return ''; return y+'/'+('0'+m).slice(-2)+'/'+('0'+d).slice(-2);}
+function showTab(n){['dam','ersal','mo3eed'].forEach(t=>{document.getElementById('tab-'+t).style.display='none';document.getElementById('btn-'+t).classList.remove('active');});document.getElementById('tab-'+n).style.display='block';document.getElementById('btn-'+n).classList.add('active');}
+function getByDate(ds){var res=[];for(var i=0;i<AHKAM.length;i++){if(cleanDate(AHKAM[i].tarHokm)===ds) res.push(AHKAM[i]);}return res;}
+function toggleAuto(){autoOn=!autoOn;document.getElementById('autoBtn').textContent=autoOn?'🟢 تلقائي':'🔴 متوقف';}
+function refreshData(){loadFromStorage();loadDam();}
+function collectCases(r,s){var er=toEn(r),es=toEn(s),arr=[];for(var i=0;i<DATA.length;i++){var x=DATA[i];if(toEn(x.raqm)===er && toEn(x.sana)===es) arr.push(x);}return arr;}
+function getAwalGalsa(r,s){var cs=collectCases(r,s);if(!cs.length) return '';return cleanDate(cs[0].galsaAsasia||cs[0].tar||'');}
+function getOrigData(raqm,sana){for(var k=0;k<DATA.length;k++){if(String(DATA[k].raqm)==String(raqm)&&String(DATA[k].sana)==String(sana)) return DATA[k];}return null;}
+function isHokmQat3y(qarar){
+  var q=(qarar||'').toLowerCase();
+  var mostab3ad=['تمهيدى','تمهيدي','اعادة للمرافعة','إعادة للمرافعة','اعاده','للاعلان','للخبراء','للمستندات','للمذكرات','تأجيل','إحالة','احالة','ندب','للتقرير','اعادة للخبراء','إعادة للخبراء'];
+  for(var i=0;i<mostab3ad.length;i++){ if(q.includes(mostab3ad[i])) return false; }
+  var qat3y=['تعديل','تأييد','تاييد','الغاء','إلغاء','قبول','رفض','عدم جواز','سقوط','انقضاء','ترك','شطب','وقف','عدم اختصاص'];
+  for(var j=0;j<qat3y.length;j++){ if(q.includes(qat3y[j])) return true; }
+  return false;
+}
+function getNo3Hokm(qarar){
+  var q=(qarar||'');
+  if(q.includes('تعديل')) return 'تعديل';
+  if(q.includes('إلغاء')||q.includes('الغاء')) return 'إلغاء';
+  if(q.includes('تأييد')||q.includes('تاييد')) return 'تأييد';
+  if(q.includes('عدم جواز')) return 'عدم جواز';
+  if(q.includes('سقوط')) return 'سقوط';
+  if(q.includes('انقضاء')) return 'انقضاء';
+  if(q.includes('قبول ورفض')) return 'قبول ورفض';
+  if(q.includes('رفض')) return 'رفض';
+  if(q.includes('قبول')) return 'قبول';
+  if(q.includes('ترك')) return 'إثبات ترك';
+  if(q.includes('شطب')) return 'شطب';
+  if(q.includes('وقف')) return 'وقف';
+  return q.substring(0,15);
+}
+function loadDam(){var body=document.getElementById('damBody');var today=new Date(); today.setHours(0,0,0,0);var html='',c=0;var filtered=DATA.filter(d=>{var mof=String(d.mofradat||d.mof||'').trim();if(mof!=='مطلوبة' && mof!=='مطلوب') return false;var g=cleanDate(d.galsaQadima||'');if(!g) return false;var gd=new Date(g); if(isNaN(gd)) return false;return gd >= today;}).sort((a,b)=> new Date(cleanDate(a.galsaQadima)) - new Date(cleanDate(b.galsaQadima)));var seen={};for(var i=0;i<filtered.length;i++){var d=filtered[i];var key=toEn(d.raqm)+'/'+toEn(d.sana);if(seen[key]) continue;seen[key]=1;c++;var raqmEst=d.raqm+'/'+d.sana;var most=(d.mostanef||d.most||'').split('/')[0]||'-';var mobtada=(d.raqmAwal? d.raqmAwal+' لسنة '+(d.sanaAwal||'') : '-');var mahkama=d.mahkamaAwal||d.mahkama||'-';var tarHokm=cleanDate(d.tarHokmAwal||'');var awalGalsa=getAwalGalsa(d.raqm,d.sana);html+='<tr><td>'+toArabicNum(c)+'</td><td>'+toArabicNum(raqmEst)+'</td><td>'+most+'</td><td>'+toArabicNum(mobtada)+'</td><td>'+mahkama+'</td><td>'+toArabicNum(tarHokm)+'</td><td style="background:#e0f7fa">'+toArabicNum(awalGalsa)+'</td><td>'+toArabicNum(cleanDate(d.galsaQadima||''))+'</td></tr>';}body.innerHTML=html;document.getElementById('damCount').textContent='العدد: '+toArabicNum(c);}
+function loadErsal(){
+  var ds=getTriple('ersal');if(!ds){alert('اكتب التاريخ');return;}
+  var listAll=getByDate(ds);var h='',count=0;
+  for(var i=0;i<listAll.length;i++){
+    var ah=listAll[i];
+    if(!isHokmQat3y(ah.qar)) continue;
+    var orig=getOrigData(ah.raqm,ah.sana);if(!orig) continue;
+    var mof=String(orig.mofradat||orig.mof||'').trim();
+    if(mof!=='وردت'&&mof!=='ورد') continue;
+    count++;
+    var raqmEst=toArabicNum(ah.raqm+' / '+ah.sana);
+    var no3=getNo3Hokm(ah.qar||'');
+    h+='<tr><td>'+toArabicNum(count)+'</td><td>'+toArabicNum(orig.raqmAwal||'-')+'</td><td>'+toArabicNum(orig.sanaAwal||'-')+'</td><td>'+(orig.mahkamaAwal||orig.mahkama||'-')+'</td><td style="font-weight:bold">'+raqmEst+'</td><td style="font-weight:bold">'+no3+'</td></tr>';
+  }
+  document.getElementById('ersalBody').innerHTML=h;
+  document.getElementById('ersalCount').textContent='العدد: '+toArabicNum(count)+' قطعي + وردت';
+}
+function loadMo3eed(){
+  var ds=getTriple('mo3eed');if(!ds){alert('اكتب التاريخ');return;}
+  var listAll=getByDate(ds);
+  var list=[];
+  for(var t=0;t<listAll.length;t++){
+    if(!isHokmQat3y(listAll[t].qar)) continue;
+    var o=getOrigData(listAll[t].raqm,listAll[t].sana);if(!o) continue;
+    var mof2=String(o.mofradat||o.mof||'').trim();
+    if(mof2!=='وردت'&&mof2!=='ورد') continue;
+    list.push(listAll[t]);
+  }
+  if(list.length===0){alert('مفيش أحكام قطعية وردت في '+ds);return;}
+  var html='',pageHtml='',count=0;var dairaNum=toArabicNum(localStorage.getItem('D32_DAIRA')||'٣٢');
+  for(var i=0;i<list.length;i++){
+    var ah=list[i];var orig=getOrigData(ah.raqm,ah.sana);
+    var tasalsol=toArabicNum(getVal(ah,['تسلسل','مسلسل','serial','tasalsol'])||(i+1));
+    var codeQady=getVal(ah,['كود القاضي','كود'])||'E';
+    var mahkama=orig?(orig.mahkama||'روض الفرج'):'روض الفرج';
+    var raqmGaz=toArabicNum(orig?orig.raqmAwal:'');var sanaGaz=toArabicNum(orig?orig.sanaAwal:'');
+    var raqmEst=toArabicNum(ah.raqm);var sanaEst=toArabicNum(ah.sana);var tarHokm=toArabicNum(cleanDate(ah.tarHokm));
+    var qararFull=(ah.qar||'').trim();
+    var combined='حكمت المحكمة:- '+qararFull;
+    var fontSize='10.5px';if(combined.length>80) fontSize='9.5px';if(combined.length>130) fontSize='8.5px';if(combined.length>190) fontSize='7.8px';if(combined.length>250) fontSize='7px';
+    var paper='<div class="mo3eed-paper"><div class="top-row"><span>'+tasalsol+'</span><span>'+codeQady+'</span></div><div>القلم الشرعى &nbsp;&nbsp;&nbsp; الدائرة '+dairaNum+'</div><div>السيد كبير كتاب محكمة / '+mahkama+' الابتدائية</div><div>نعيد لسيادتكم مع هذا ملف القضية</div><div>رقم '+raqmGaz+' لسنة '+sanaGaz+' أسرة '+mahkama+'</div><div>والتي كانت منضمة للاستئناف</div><div>رقم '+raqmEst+' لسنة '+sanaEst+'</div><div>حيث انتهى اللازم منها وحكم فيها</div><div>بجلسة: '+tarHokm+'</div><div class="hokm-box"><div class="hokm-text" style="font-size:'+fontSize+'">'+combined+'</div></div><div style="text-align:left">الامين العام</div><div class="sign-space"></div></div>';
+    pageHtml+=paper;count++;if(count%9===0){html+='<div class="page-9">'+pageHtml+'</div>';pageHtml='';}
+  }
+  if(pageHtml!==''){html+='<div class="page-9">'+pageHtml+'</div>';}
+  document.getElementById('mo3eedGrid').innerHTML=html;
+  document.getElementById('mo3eedCount').textContent='العدد: '+toArabicNum(list.length)+' قطعي + وردت';
+}
+document.addEventListener('DOMContentLoaded',function(){var y=new Date().getFullYear();document.getElementById('ersal_y').value=y;document.getElementById('mo3eed_y').value=y;});
+loadFromStorage();loadDam();
+</script>
+</body>
+</html>

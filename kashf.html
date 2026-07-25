@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>كشف التأجيلات</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma}
+body{background:#fff;direction:rtl;display:flex;flex-direction:column;height:100vh;padding:6px}
+h1{text-align:center;background:#0f1f3a;color:#fff;padding:10px;border-radius:6px;font-size:16px}
+h1 span{color:#FFD700}
+.sheet{flex:1;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.block{flex:1;display:flex;flex-direction:column;border:2px solid #000;border-radius:6px;overflow:hidden}
+.block h2{text-align:center;background:#1a365d;color:#fff;padding:4px;font-size:12px}
+table{width:100%;flex:1;border-collapse:collapse;table-layout:fixed;display:flex;flex-direction:column}
+thead, tbody{display:flex;flex-direction:column;width:100%}
+tbody{flex:1}
+tr{flex:1;display:flex;width:100%;min-height:30px}
+th,td{flex:1;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;padding:2px}
+th{background:#0f1f3a;color:#fff}
+th.tah{background:#0277BD} th.ist{background:#4A1A8C}
+th.code, td.code{width:40px;min-width:40px;max-width:40px;background:#fff}
+td.date{background:#FFE4B5}
+td.empty{background:#f0f0f0}
+
+/* ✅ كلهم في ورقة واحدة */
+@page{size:A4 portrait;margin:5mm}
+@media print{
+.noPrint{display:none!important}
+ html,body{height:100%;margin:0;padding:0}
+ h1{margin:0 0 2mm 0;padding:3mm;font-size:14px}
+.sheet{height:270mm;gap:2mm;display:flex;flex-direction:column}
+.block{height:87mm;flex:none!important;page-break-inside:avoid;break-inside:avoid}
+ table{height:100%}
+ tr{height:calc(100% / 7);min-height:0} /* 1 header + 6 rows */
+ th,td{font-size:9px;padding:1px}
+}
+</style>
+</head>
+<body>
+
+<div class="noPrint" style="text-align:center;margin-bottom:4px">
+سنة <input id="year" value="2026" style="width:70px;text-align:center;font-weight:bold;padding:4px">
+<button onclick="build()" style="padding:6px 12px;background:#0f1f3a;color:#fff;border:none;border-radius:4px;font-weight:bold">عرض</button>
+<button onclick="window.print()" style="padding:6px 12px;background:#b00020;color:#fff;border:none;border-radius:4px">🖨️ طباعة ورقة واحدة</button>
+</div>
+
+<h1 id="mainTitle">كشف تأجيلات الدائرة / <span id="dairaNum"></span> أحوال</h1>
+<div class="sheet" id="sheet"></div>
+
+<script>
+function toAr(n){return String(n==null?'':n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function cleanDate(s){if(!s)return'';s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/-/g,'/').trim();var m=s.match(/\d+/g);if(!m||m.length<3)return'';var d,mo,ye;if(m[0].length==4){ye=m[0];mo=m[1];d=m[2];}else{d=m[0];mo=m[1];ye=m[2];if(ye.length==2)ye='20'+ye;}return ye+'/'+String(mo).padStart(2,'0')+'/'+String(d).padStart(2,'0');}
+function parseDateStr(s){var cd=cleanDate(s);if(!cd)return null;var p=cd.split('/');return{str:cd,y:parseInt(p[0]),mo:parseInt(p[1]),d:parseInt(p[2])};}
+function datesEqual(a,b){a=cleanDate(a);b=cleanDate(b);if(!a||!b)return false;var pa=a.split('/').map(Number),pb=b.split('/').map(Number);return pa[0]==pb[0]&&pa[1]==pb[1]&&pa[2]==pb[2];}
+function getAgenda(){
+ try{
+  var full=JSON.parse(localStorage.getItem('D32_NATIGA_FULL')||'[]');
+  if(!full||full.length==0){var v5=JSON.parse(localStorage.getItem('D32_NATIGA_V5')||'{}');var list=[];Object.keys(v5).forEach(k=>{if(v5[k]&&v5[k].dates) list=list.concat(v5[k].dates);});full=list;}
+  return (full||[]).map(cleanDate).filter(Boolean);
+ }catch(e){return []}
+}
+function getData(){try{return JSON.parse(localStorage.getItem('D32_V3')||localStorage.getItem('D32_FINAL')||'[]');}catch(e){return []}}
+function getDaira(){
+ var keys=['D32_DAIRA','DAIRA_NUMBER','daira','dairaNum','circle','D32_CIRCLE','D32_INFO','D32_DAIRA_NUMBER','D32_CIRCLE_NUMBER','CIRCLE_INFO'];
+ for(var i=0;i<keys.length;i++){var v=localStorage.getItem(keys[i]); if(v){ try{var j=JSON.parse(v); if(j.daira) return j.daira; if(j.number) return j.number; if(j.circle) return j.circle; if(j.no) return j.no; return j;}catch(e){return v;}}}
+ var d=getData(); if(d[0]){ if(d[0].daira) return d[0].daira; if(d[0].circle) return d[0].circle; }
+ return '';
+}
+var MONTH_NAMES=['','يناير','فبراير','مارس','ابريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAY_NAMES=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+function countForDate(targetStr, DATA){
+ var seen={}; var list=[];
+ DATA.forEach(ap=>{
+  if(ap.dammTo){ if(!ap.dammDate ||!datesEqual(ap.dammDate, targetStr)) return; }
+  var found=false;
+  if(ap.jalsat){
+   ap.jalsat.forEach(j=>{
+    var pd=parseDateStr(j.tarikh);
+    if(pd && datesEqual(pd.str, targetStr)){
+     var k=ap.raqm+''+ap.sana+''+pd.str;
+     if(!seen[k]){ seen[k]=true; list.push({ap:ap,j:j}); found=true; }
+    }
+   });
+  }
+  if(!found){
+   var b=ap.galsaAsasia||ap.galsa||'';
+   if(b && datesEqual(b,targetStr)){
+    var k=ap.raqm+''+ap.sana+''+targetStr;
+    if(!seen[k]){ seen[k]=true; var j=ap.jalsat?ap.jalsat.find(x=>datesEqual(x.tarikh,targetStr)):null; j=j||{tarikh:targetStr,qarar:'',ta2gil:'',halat:ap.halat||'متداول'}; list.push({ap:ap,j:j}); }
+   }
+  }
+ });
+ return list;
+}
+
+function build(){
+ var year=parseInt(document.getElementById('year').value)||2026;
+ var dairaRaw=getDaira();
+ document.getElementById('dairaNum').textContent=dairaRaw?toAr(String(dairaRaw).replace(/[^\d]/g,'')):'';
+ var agenda=getAgenda();
+ var DATA=getData();
+ var months=[8,9,10];
+ var html='';
+ months.forEach(m=>{
+  var dates=agenda.filter(s=>{var p=s.split('/'); return parseInt(p[0])==year && parseInt(p[1])==m;}).sort().slice(0,6);
+  html+='<div class="block"><h2>شهر '+MONTH_NAMES[m]+' ( '+toAr(m)+' ) لعام '+toAr(year)+'</h2>';
+  html+='<table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الرول</th><th class="tah">تحقيق</th><th class="ist">استجواب</th><th class="code">A</th><th class="code">B</th><th class="code">C</th><th class="code">D</th><th class="code">E</th><th class="code">F</th></tr></thead><tbody>';
+  for(var i=0;i<6;i++){
+   var dStr=dates[i]||'';
+   if(dStr){
+    var list=countForDate(dStr, DATA);
+    var roll=list.length;
+    var tahqiq=list.filter(o=> (o.j.halat||o.ap.halat||'').indexOf('تحقيق')>-1 || (o.j.qarar||'').indexOf('تحقيق')>-1).length;
+    var istig=list.filter(o=> (o.j.halat||o.ap.halat||'').indexOf('استجواب')>-1 || (o.j.qarar||'').indexOf('استجواب')>-1).length;
+    var dt=new Date(parseInt(dStr.split('/')[0]), parseInt(dStr.split('/')[1])-1, parseInt(dStr.split('/')[2]));
+    var dayName=DAY_NAMES[dt.getDay()];
+    html+='<tr><td>'+dayName+'</td><td class="date">'+toAr(dStr)+'</td><td style="background:#d4edda">'+toAr(roll)+'</td><td>'+toAr(tahqiq||'—')+'</td><td>'+toAr(istig||'—')+'</td><td class="code"></td><td class="code"></td><td class="code"></td><td class="code"></td><td class="code"></td><td class="code"></td></tr>';
+   }else{
+    html+='<tr><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="code empty"></td><td class="code empty"></td><td class="code empty"></td><td class="code empty"></td><td class="code empty"></td><td class="code empty"></td></tr>';
+   }
+  }
+  html+='</tbody></table></div>';
+ });
+ document.getElementById('sheet').innerHTML=html;
+}
+build();
+</script>
+</body>
+</html>

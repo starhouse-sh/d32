@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>تفريغ</title></head>
+<body style="font-family:Tahoma;text-align:center;padding:50px;background:#fff3f3">
+<h1 style="color:#b00020">⚠️ تفريغ قاعدة البيانات - دائرة 32</h1>
+<p>القاعدة الحالية فيها <b id="cnt"></b></p>
+<br>
+<button onclick="clearDB()" style="background:#b00020;color:#fff;padding:15px 30px;border:none;border-radius:10px;font-weight:bold;font-size:18px;cursor:pointer">🗑️ امسح كل البيانات نهائيا</button>
+<br><br>
+<a href="index.html" style="color:#0A2342">رجوع للرئيسية</a>
+<div id="log" style="margin-top:20px;font-weight:bold"></div>
+<script>
+document.getElementById('cnt').textContent = JSON.parse(localStorage.getItem('D32_V3')||'[]').length + ' قضية';
+function clearDB(){
+  if(confirm('متأكد هتمسح كل القضايا؟ لا يمكن التراجع')){
+    localStorage.removeItem('D32_V3');
+    document.getElementById('log').innerHTML='✅ تم التفريغ - القاعدة الآن 0 قضية<br>اعمل تحديث لـ index.html';
+    document.getElementById('cnt').textContent='0 قضية';
+  }
+}
+</script>
+</body></html>

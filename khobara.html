@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الخبراء - من تسديد الأحكام</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma}
+body{background:#f0f2f5;padding:10px}
+.card{background:#fff;padding:12px;border-radius:10px;margin:10px auto;max-width:1300px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{background:#6A1B9A;color:#fff;padding:6px;font-size:11px}
+td{padding:6px;border-bottom:1px solid #eee;font-size:11px;text-align:center}
+.khFilter{padding:6px 12px;border-radius:20px;border:1px solid #ccc;cursor:pointer;font-size:11px;background:#fff}
+.khFilter.active{background:#6A1B9A;color:#fff}
+header{background:#0f1f3a;color:#fff;padding:12px;border-radius:10px;display:flex;justify-content:space-between;max-width:1300px;margin:0 auto 10px}
+</style>
+</head>
+<body>
+
+<header>
+<div>🔬 الخبراء | <b id="cnt"></b> <span id="info"></span></div>
+<div><a href="index.html" style="background:#ddd;color:#000;padding:6px 12px;border-radius:20px;text-decoration:none">🏠</a> <a href="ahkam.html" style="background:#C9A227;padding:6px 12px;border-radius:20px;text-decoration:none">📜 أحكام</a></div>
+</header>
+
+<div class="card">
+<h3 style="background:#6A1B9A;color:#fff;padding:10px;border-radius:8px;text-align:center">🔬 قضايا الخبراء والطب الشرعي - من تسديد الأحكام</h3>
+<div style="display:flex;gap:6px;margin:10px 0">
+  <button onclick="filterKhobara('all')" class="khFilter active" data-f="all">الكل (<span id="kCountAll">0</span>)</button>
+  <button onclick="filterKhobara('amanah')" class="khFilter" data-f="amanah">أمانة (<span id="kCountAmanah">0</span>)</button>
+  <button onclick="filterKhobara('ersal')" class="khFilter" data-f="ersal">إرسال (<span id="kCountErsal">0</span>)</button>
+  <button onclick="filterKhobara('entezar')" class="khFilter" data-f="entezar">انتظار (<span id="kCountEntezar">0</span>)</button>
+  <button onclick="filterKhobara('warad')" class="khFilter" data-f="warad">ورد (<span id="kCountWarad">0</span>)</button>
+</div>
+<div id="khobaraList" style="border:1px solid #ddd;border-radius:8px;padding:12px">جاري...</div>
+</div>
+
+<div id="tempModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center"></div>
+<div id="isti3jalModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+<div style="background:#fff;width:95%;max-width:700px;border-radius:12px;padding:16px"><div id="isti3jalContent"></div><div style="text-align:center;margin-top:12px"><button onclick="printIsti3jal()" style="background:#0A2342;color:#fff;padding:10px 20px;border:none;border-radius:8px">طباعة</button> <button onclick="document.getElementById('isti3jalModal').style.display='none'" style="background:#ccc;padding:10px 20px;border:none;border-radius:8px">إغلاق</button></div></div></div>
+
+<script>
+// نفس اتصال الأحكام والجلسات
+var DATA=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');
+var DATA_MOT=JSON.parse(localStorage.getItem('D32_V3')||'[]');
+var DATA_KHOBARA = DATA_MOT;
+
+document.getElementById('cnt').textContent = DATA_KHOBARA.length + ' قضية';
+document.getElementById('info').textContent = ' متداول:'+DATA_MOT.length+' | أحكام:'+DATA.length;
+
+var currentKhobaraFilter='all';
+function ensureKhobaraFields(){
+  for(var i=0;i<DATA_KHOBARA.length;i++){
+    var d=DATA_KHOBARA[i];
+    if(!d.khobara) d.khobara={status:'none', sentTo:'', amanahPaid:false, amanahDate:'', receiptNo:'', receiptImg:'', sentDate:'', saderAam:'', saderKhas:'', reportReceived:false, isti3jalCount:0, nearDate:'', farDate:''};
+  }
+}
+function detectKhobaraFromQarar(q){
+  if(!q) return null;
+  var s=String(q);
+  if(s.indexOf('خبير')>-1 || s.indexOf('خبراء')>-1) return 'خبراء';
+  if(s.indexOf('طب شرعي')>-1 || s.indexOf('شرعي')>-1) return 'طب شرعي';
+  return null;
+}
+function getKhobaraList(){
+  ensureKhobaraFields();
+  var L=[];
+  for(var i=0;i<DATA_KHOBARA.length;i++){
+    var d=DATA_KHOBARA[i];
+    var is=false;
+    if(d.jalsat){ for(var j=0;j<d.jalsat.length;j++){ if(detectKhobaraFromQarar(d.jalsat[j].qarar)) is=true; } }
+    if(d.khobara && d.khobara.status!='none') is=true;
+    if(d.khobara && d.khobara.sentTo) is=true;
+    if(is) L.push(d);
+  }
+  return L;
+}
+function filterKhobara(f){
+  currentKhobaraFilter=f;
+  var btns=document.querySelectorAll('.khFilter');
+  for(var i=0;i<btns.length;i++){ if(btns[i].getAttribute('data-f')==f) btns[i].classList.add('active'); else btns[i].classList.remove('active'); }
+  renderKhobara();
+}
+function renderKhobara(){
+  var list=getKhobaraList();
+  document.getElementById('kCountAll').textContent=list.length;
+  var c1=0,c2=0,c3=0,c4=0;
+  for(var i=0;i<list.length;i++){
+    if(!list[i].khobara.amanahPaid) c1++;
+    else if(list[i].khobara.amanahPaid &&!list[i].khobara.sentDate) c2++;
+    else if(list[i].khobara.sentDate &&!list[i].khobara.reportReceived) c3++;
+    else if(list[i].khobara.reportReceived) c4++;
+  }
+  document.getElementById('kCountAmanah').textContent=c1;
+  document.getElementById('kCountErsal').textContent=c2;
+  document.getElementById('kCountEntezar').textContent=c3;
+  document.getElementById('kCountWarad').textContent=c4;
+
+  var f=[];
+  if(currentKhobaraFilter=='all') f=list;
+  else if(currentKhobaraFilter=='amanah'){ for(var i=0;i<list.length;i++) if(!list[i].khobara.amanahPaid) f.push(list[i]); }
+  else if(currentKhobaraFilter=='ersal'){ for(var i=0;i<list.length;i++) if(list[i].khobara.amanahPaid &&!list[i].khobara.sentDate) f.push(list[i]); }
+  else if(currentKhobaraFilter=='entezar'){ for(var i=0;i<list.length;i++) if(list[i].khobara.sentDate &&!list[i].khobara.reportReceived) f.push(list[i]); }
+  else if(currentKhobaraFilter=='warad'){ for(var i=0;i<list.length;i++) if(list[i].khobara.reportReceived) f.push(list[i]); }
+
+  var h='<table><tr><th>رقم / سنة</th><th>الخصوم</th><th>الجهة</th><th>الجلسات</th><th>الأمانة</th><th>الإرسال</th><th>التقرير</th><th>إجراءات</th></tr>';
+  if(f.length==0){
+    h+='<tr><td colspan=8 style="padding:30px">لا توجد قضايا خبراء حاليا - سدد من صفحة الأحكام خبراء/طب شرعي بجلستين<br>عدد المتداول: '+DATA_KHOBARA.length+'</td></tr>';
+  }
+  for(var k=0;k<f.length;k++){
+    var d=f[k];
+    var am=d.khobara.amanahPaid? '✅ '+ (d.khobara.amanahDate||'') : '⏳ لم يسدد';
+    var er=d.khobara.sentDate? '📤 '+ d.khobara.sentDate : 'لم ترسل';
+    var rp=d.khobara.reportReceived? '✅ ورد' : (d.khobara.sentDate? '⏳ انتظار' : '-');
+    h+='<tr><td>'+d.raqm+'/'+d.sana+'</td><td>'+(d.mostanef||'').substring(0,10)+' ضد '+(d.ded||'').substring(0,10)+'</td><td>'+(d.khobara.sentTo||'خبراء')+'</td><td>'+(d.khobara.nearDate||'-')+'<br>'+(d.khobara.farDate||'-')+'</td><td>'+am+'</td><td>'+er+'</td><td>'+rp+'</td><td>';
+    if(!d.khobara.amanahPaid) h+='<button onclick="openAmanahModal(\''+d.id+'\')" style="background:#F57C00;color:#fff;border:none;padding:4px;border-radius:4px">أمانة</button>';
+    if(d.khobara.amanahPaid &&!d.khobara.sentDate) h+='<button onclick="openErsalModal(\''+d.id+'\')" style="background:#1976D2;color:#fff;border:none;padding:4px;border-radius:4px">إرسال</button>';
+    if(d.khobara.sentDate &&!d.khobara.reportReceived) h+='<button onclick="openReportModal(\''+d.id+'\')" style="background:#2E7D32;color:#fff;border:none;padding:4px;border-radius:4px">ورود</button><button onclick="createIsti3jal(\''+d.id+'\')" style="background:#6A1B9A;color:#fff;border:none;padding:4px;border-radius:4px">استعجال</button>';
+    h+='</td></tr>';
+  }
+  h+='</table>';
+  document.getElementById('khobaraList').innerHTML=h;
+}
+function showTempModal(inner){ var d=document.getElementById('tempModal'); d.innerHTML=inner; d.style.display='flex'; }
+function closeTempModals(){ document.getElementById('tempModal').style.display='none'; }
+function saveData(){ localStorage.setItem('D32_V3', JSON.stringify(DATA_KHOBARA)); }
+function openAmanahModal(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var html='<div style="background:#fff;padding:16px;border-radius:10px;max-width:400px;margin:20px auto"><h4>سداد الأمانة - '+d.raqm+'/'+d.sana+'</h4><input id="am_date" type="date" style="width:100%;padding:8px;margin:4px 0"><input id="am_receipt" placeholder="رقم الإيصال" style="width:100%;padding:8px"><input id="am_img" type="file" accept="image/*" style="width:100%"><div style="display:flex;gap:8px;margin-top:10px"><button onclick="saveAmanah(\''+id+'\')" style="flex:1;background:#2E7D32;color:#fff;padding:10px;border:none;border-radius:6px">تم السداد</button><button onclick="closeTempModals()" style="flex:1;background:#ccc;padding:10px;border:none;border-radius:6px">إلغاء</button></div></div>'; showTempModal(html); }
+function saveAmanah(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var date=document.getElementById('am_date').value; var rec=document.getElementById('am_receipt').value; if(!date||!rec){ alert('أدخل البيانات'); return; } var file=document.getElementById('am_img').files[0]; function fin(img){ d.khobara.amanahPaid=true; d.khobara.amanahDate=date; d.khobara.receiptNo=rec; if(img) d.khobara.receiptImg=img; d.khobara.status='amanah_paid'; saveData(); closeTempModals(); renderKhobara(); } if(file){ var r=new FileReader(); r.onload=function(e){ fin(e.target.result); }; r.readAsDataURL(file); } else fin(''); }
+function openErsalModal(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var html='<div style="background:#fff;padding:16px;border-radius:10px;max-width:400px;margin:20px auto"><h4>تسجيل الإرسال - '+d.raqm+'/'+d.sana+'</h4><input id="er_date" type="date" style="width:100%;padding:8px"><input id="er_aam" placeholder="صادر عام" style="width:100%;padding:8px"><input id="er_khas" placeholder="صادر خاص" style="width:100%;padding:8px"><div style="display:flex;gap:8px;margin-top:10px"><button onclick="saveErsal(\''+id+'\')" style="flex:1;background:#1976D2;color:#fff;padding:10px;border:none;border-radius:6px">تم الإرسال</button><button onclick="closeTempModals()" style="flex:1;background:#ccc;padding:10px;border:none;border-radius:6px">إلغاء</button></div></div>'; showTempModal(html); }
+function saveErsal(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var date=document.getElementById('er_date').value; if(!date){ alert('أدخل التاريخ'); return; } d.khobara.sentDate=date; d.khobara.saderAam=document.getElementById('er_aam').value; d.khobara.saderKhas=document.getElementById('er_khas').value; d.khobara.status='sent'; saveData(); closeTempModals(); renderKhobara(); }
+function openReportModal(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var html='<div style="background:#fff;padding:16px;border-radius:10px;max-width:350px;margin:20px auto;text-align:center"><h4>ورود التقرير - '+d.raqm+'/'+d.sana+'</h4><div style="display:flex;gap:8px;margin-top:15px"><button onclick="saveReport(\''+id+'\')" style="flex:1;background:#2E7D32;color:#fff;padding:10px;border:none;border-radius:6px">ورد</button><button onclick="closeTempModals()" style="flex:1;background:#D32F2F;color:#fff;padding:10px;border:none;border-radius:6px">لم يرد</button></div></div>'; showTempModal(html); }
+function saveReport(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; d.khobara.reportReceived=true; d.khobara.status='report_received'; saveData(); closeTempModals(); renderKhobara(); }
+function createIsti3jal(id){ var d=null; for(var i=0;i<DATA_KHOBARA.length;i++) if(String(DATA_KHOBARA[i].id)==String(id)) d=DATA_KHOBARA[i]; var content='<div id="printArea" style="font-family:Tahoma;direction:rtl;padding:20px;border:2px solid #000"><h3 style="text-align:center">محكمة استئناف القاهرة</h3><p>الاستئناف '+d.raqm+'/'+d.sana+'<br>المحال بتاريخ '+d.khobara.sentDate+' صادر '+d.khobara.saderAam+'/'+d.khobara.saderKhas+'<br>نرجو سرعة موافاتنا بالتقرير</p></div>'; document.getElementById('isti3jalContent').innerHTML=content; document.getElementById('isti3jalModal').style.display='flex'; }
+function printIsti3jal(){ var pc=document.getElementById('printArea').innerHTML; var w=window.open('','','height=700,width=900'); w.document.write('<html><body>'+pc+'</body></html>'); w.document.close(); w.print(); }
+renderKhobara();
+</script>
+</body>
+</html>

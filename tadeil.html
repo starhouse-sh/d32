@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تعديل نهائي - مفردات + ملاحظات</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma;margin:0;padding:0}
+body{background:#d0d8e2;direction:rtl;padding:10px}
+header{background:#0f1f3a;color:#ffd966;padding:10px;border-radius:8px;display:flex;justify-content:space-between}
+.card{background:#fff;padding:12px;border-radius:8px;margin-top:8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.btn{padding:8px 14px;border:none;border-radius:5px;font-weight:bold;cursor:pointer;font-size:11px;margin:2px}
+.btn-blue{background:#1976d2;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#333;color:#fff}.btn-red{background:#dc2626;color:#fff}
+.input,textarea,select{border:1px solid #999;border-radius:4px;padding:7px;font-size:12px;background:#fff;width:100%}
+label{font-size:11px;font-weight:bold;display:block;margin-bottom:3px}
+.topSearch{display:flex;gap:6px;align-items:end;background:#fffbe6;border:2px solid #0f1f3a;padding:10px;border-radius:8px}
+.mainGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rightCol{border-left:2px dashed #aaa;padding-left:12px}
+.rowFlex{display:flex;gap:8px;align-items:start;margin:7px 0}
+.titleBar{background:#0f1f3a;color:#fff;padding:6px;border-radius:5px;text-align:center;font-size:12px;font-weight:bold;margin-bottom:10px}
+.elasticBox{min-height:45px;resize:none;overflow:hidden;line-height:1.6}
+.ahkamItem{border:1px solid #C9A227;border-radius:6px;padding:8px;margin:6px 0;background:#fffaf0;display:grid;grid-template-columns:110px 80px 1fr 70px;gap:8px;align-items:start}
+</style>
+</head>
+<body>
+<header><div>✏️ تعديل - مفردات 5 اختيارات + ملاحظات</div><div><button class="btn btn-dark" onclick="location.href='index.html'">الرئيسية</button></div></header>
+
+<div class="topSearch">
+<div><label>رقم الاستئناف</label><input id="sRaqm" class="input" style="width:110px"></div>
+<div><label>سنة</label><input id="sSana" class="input" style="width:80px"></div>
+<div><button class="btn btn-blue" onclick="searchCase()">🔍 بحث</button></div>
+<div id="res" style="font-weight:bold"></div>
+</div>
+
+<div id="editArea" style="display:none">
+<div class="card">
+<div class="titleBar">بيانات المتداول - <span id="title"></span></div>
+<div class="mainGrid">
+<div class="rightCol">
+<div class="rowFlex"><label style="min-width:90px">رقم الاستئناف</label><input id="eRaqm" class="input" style="width:100px"><label style="min-width:40px">سنة</label><input id="eSana" class="input" style="width:70px"></div>
+<div class="rowFlex"><label style="min-width:90px">المستأنف</label><textarea id="eMost" class="input elasticBox" style="min-width:200px" oninput="autoGrow(this)"></textarea></div>
+<div class="rowFlex"><label style="min-width:90px">ضده</label><textarea id="eDed" class="input elasticBox" style="min-width:200px" oninput="autoGrow(this)"></textarea></div>
+<div class="rowFlex"><label style="min-width:90px">نوع الدعوى</label><input id="eNoa" class="input" style="width:150px"></div>
+<div class="rowFlex"><label style="min-width:90px">الجلسة القادمة</label><input id="eQadima" type="date" class="input" style="width:140px"></div>
+<div class="rowFlex"><label style="min-width:90px">القرار</label><textarea id="eQar" class="input elasticBox" style="width:220px" oninput="autoGrow(this)"></textarea></div>
+<div class="rowFlex"><label style="min-width:90px">تاريخ القيد</label><input id="eQaid" type="date" class="input" style="width:140px"></div>
+<div class="rowFlex"><label style="min-width:90px">عضو</label><input id="eCode" list="memberList" class="input" style="width:70px"></div>
+</div>
+
+<div>
+<div class="rowFlex"><label style="min-width:110px">رقم المبتدأة</label><input id="eRaqmAwal" class="input" style="width:100px"></div>
+<div class="rowFlex"><label style="min-width:110px">سنة المبتدأة</label><input id="eSanaAwal" class="input" style="width:80px"></div>
+<div class="rowFlex"><label style="min-width:110px">المحكمة</label><input id="eMahkama" class="input" style="width:130px"></div>
+<div class="rowFlex"><label style="min-width:110px">حكم أول درجة</label><input id="eHokmAwal" type="date" class="input" style="width:140px"></div>
+
+<div class="rowFlex"><label style="min-width:110px">المفردات</label>
+<select id="eMof" class="input" style="width:140px">
+<option value="">-- اختر --</option>
+<option value="لم ترد">لم ترد</option>
+<option value="وردت">وردت</option>
+<option value="مقابل">مقابل</option>
+<option value="فرعى">فرعى</option>
+<option value="التماس">التماس</option>
+</select>
+</div>
+
+<div class="rowFlex"><label style="min-width:110px">ملاحظات<br><span style="font-size:9px;color:#666">تسجل في DB</span></label>
+<textarea id="eNotes" class="input elasticBox" style="width:140px;min-height:60px;background:#fffbe6" placeholder="اكتب ملحوظة..." oninput="autoGrow(this)"></textarea>
+</div>
+
+</div>
+</div>
+<div style="text-align:center;margin-top:12px"><button class="btn btn-green" onclick="updateV3()">💾 تحديث المتداول</button></div>
+</div>
+
+<div class="card">
+<div class="titleBar" style="background:#8b5a00">الأحكام - كل حكم لوحده</div>
+<div id="ahkamList"></div>
+<div style="text-align:center"><button class="btn btn-blue" onclick="addNewHokm()">+ إضافة حكم</button></div>
+</div>
+</div>
+
+<datalist id="memberList"><option value="A"><option value="B"><option value="C"><option value="D"><option value="E"><option value="F"><option value="G"></datalist>
+
+<script>
+var DATA_V3=JSON.parse(localStorage.getItem('D32_V3')||'[]');
+var DATA_AH=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');
+var curRaqm='',curSana='',curIdxV3=-1;
+function toDateInput(s){if(!s) return ''; if(s.indexOf('-')>-1) return s; var p=s.split('/'); if(p.length!=3) return s; return p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2);}
+function fromDateInput(s){if(!s) return ''; return s.replace(/-/g,'/');}
+function autoGrow(el){el.style.height='auto'; el.style.height=(el.scrollHeight)+'px';}
+
+function searchCase(){
+ var raqm=document.getElementById('sRaqm').value.trim();
+ var sana=document.getElementById('sSana').value.trim();
+ if(!raqm||!sana){alert('اكتب رقم وسنة'); return;}
+ curRaqm=raqm; curSana=sana; curIdxV3=-1;
+ for(var i=0;i<DATA_V3.length;i++){
+   if(String(DATA_V3[i].raqm).trim()===raqm && String(DATA_V3[i].sana).trim()===sana){ curIdxV3=i; break; }
+ }
+ if(curIdxV3==-1){document.getElementById('res').innerHTML='❌ غير موجود'; document.getElementById('editArea').style.display='none'; return;}
+ var d=DATA_V3[curIdxV3];
+ document.getElementById('title').textContent=raqm+' / '+sana;
+ document.getElementById('eMost').value=(d.most||d.mostanef||'').replace(/ \/ /g,'\n');
+ document.getElementById('eDed').value=(d.ded||'').replace(/ \/ /g,'\n');
+ document.getElementById('eRaqm').value=d.raqm; document.getElementById('eSana').value=d.sana;
+ document.getElementById('eNoa').value=d.noa||''; document.getElementById('eQar').value=d.qar||'';
+ document.getElementById('eQadima').value=toDateInput(d.galsaQadima||d.tar||'');
+ document.getElementById('eQaid').value=toDateInput(d.tarQaid||'');
+ document.getElementById('eHokmAwal').value=toDateInput(d.tarHokmAwal||'');
+ document.getElementById('eRaqmAwal').value=d.raqmAwal||''; document.getElementById('eSanaAwal').value=d.sanaAwal||''; document.getElementById('eMahkama').value=d.mahkama||''; document.getElementById('eCode').value=d.code||'';
+ document.getElementById('eMof').value=d.mofradat||d.mof||'';
+ document.getElementById('eNotes').value=d.molahazat||d.notes||'';
+ document.getElementById('editArea').style.display='block';
+ document.getElementById('res').innerHTML='✅ تم';
+ setTimeout(function(){ autoGrow(document.getElementById('eMost')); autoGrow(document.getElementById('eDed')); autoGrow(document.getElementById('eQar')); autoGrow(document.getElementById('eNotes')); },100);
+ loadAhkam();
+}
+
+function loadAhkam(){
+ var list=document.getElementById('ahkamList'); list.innerHTML='';
+ var filtered=[];
+ for(var i=0;i<DATA_AH.length;i++){ if(String(DATA_AH[i].raqm).trim()===curRaqm && String(DATA_AH[i].sana).trim()===curSana) filtered.push({o:DATA_AH[i], idx:i}); }
+ if(filtered.length==0){list.innerHTML='<div style="text-align:center;font-size:11px;padding:10px">لا يوجد أحكام</div>'; return;}
+ for(var f=0;f<filtered.length;f++){
+  var ah=filtered[f].o; var realIndex=filtered[f].idx;
+  var div=document.createElement('div'); div.className='ahkamItem';
+  div.innerHTML='<div><label>تاريخ الحكم</label><input type="date" class="input" id="ah_date_'+realIndex+'" value="'+toDateInput(ah.tarHokm||'')+'" style="width:110px"></div><div><label>عضو A-G</label><input list="memberList" class="input" id="ah_code_'+realIndex+'" value="'+(ah.code||'')+'" style="width:70px"></div><div><label>منطوق الحكم</label><textarea class="input elasticBox" id="ah_qar_'+realIndex+'" oninput="autoGrow(this)" style="height:60px">'+(ah.qar||ah.mantouq||'')+'</textarea></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn btn-green" onclick="updateOneHokm('+realIndex+')">تحديث</button><button class="btn btn-red" onclick="delHokm('+realIndex+')">حذف</button></div>';
+  list.appendChild(div);
+ }
+}
+
+function updateV3(){
+ if(curIdxV3==-1) return;
+ var d=DATA_V3[curIdxV3];
+ var newRaqm=document.getElementById('eRaqm').value.trim(), newSana=document.getElementById('eSana').value.trim();
+ d.most=document.getElementById('eMost').value.trim().split('\n').filter(x=>x.trim()).join(' / ');
+ d.mostanef=d.most;
+ d.ded=document.getElementById('eDed').value.trim().split('\n').filter(x=>x.trim()).join(' / ');
+ d.raqm=newRaqm; d.sana=newSana; d.noa=document.getElementById('eNoa').value.trim(); d.qar=document.getElementById('eQar').value.trim();
+ d.mofradat=document.getElementById('eMof').value; d.mof=d.mofradat;
+ d.molahazat=document.getElementById('eNotes').value.trim(); d.notes=d.molahazat;
+ d.code=document.getElementById('eCode').value.trim();
+ d.galsaQadima=fromDateInput(document.getElementById('eQadima').value); d.tar=d.galsaQadima; d.tarQaid=fromDateInput(document.getElementById('eQaid').value); d.tarHokmAwal=fromDateInput(document.getElementById('eHokmAwal').value); d.raqmAwal=document.getElementById('eRaqmAwal').value.trim(); d.sanaAwal=document.getElementById('eSanaAwal').value.trim(); d.mahkama=document.getElementById('eMahkama').value.trim();
+ if(newRaqm!=curRaqm || newSana!=curSana){ for(var i=0;i<DATA_AH.length;i++){ if(String(DATA_AH[i].raqm).trim()===curRaqm && String(DATA_AH[i].sana).trim()===curSana){ DATA_AH[i].raqm=newRaqm; DATA_AH[i].sana=newSana; } } curRaqm=newRaqm; curSana=newSana; }
+ localStorage.setItem('D32_V3',JSON.stringify(DATA_V3)); localStorage.setItem('D32_AHKAM',JSON.stringify(DATA_AH));
+ alert('✅ تم التحديث\nالمفردات: '+d.mofradat+'\nالملاحظات: '+d.molahazat); loadAhkam();
+}
+function updateOneHokm(realIdx){
+ var ah=DATA_AH[realIdx]; ah.tarHokm=fromDateInput(document.getElementById('ah_date_'+realIdx).value); ah.code=document.getElementById('ah_code_'+realIdx).value.trim(); ah.qar=document.getElementById('ah_qar_'+realIdx).value.trim(); ah.mantouq=ah.qar;
+ localStorage.setItem('D32_AHKAM',JSON.stringify(DATA_AH)); alert('✅ تم تحديث الحكم');
+}
+function addNewHokm(){DATA_AH.push({raqm:curRaqm,sana:curSana,mostanef:document.getElementById('eMost').value.split('\n')[0]||'',ded:document.getElementById('eDed').value.split('\n')[0]||'',code:'A',tarHokm:'',qar:''}); localStorage.setItem('D32_AHKAM',JSON.stringify(DATA_AH)); loadAhkam();}
+function delHokm(realIdx){if(!confirm('حذف الحكم؟')) return; DATA_AH.splice(realIdx,1); localStorage.setItem('D32_AHKAM',JSON.stringify(DATA_AH)); loadAhkam();}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>إدخال جديد - مع استيراد - د32</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Tahoma;margin:0;padding:0}
+body{background:#eef2f7;direction:rtl;padding:12px}
+header{background:#0f1f3a;color:#ffd966;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;padding:14px;border-radius:10px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.btn{padding:10px 16px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin:4px;font-size:12px}
+.btn-gold{background:#C9A227;color:#000}.btn-dark{background:#333;color:#fff}.btn-green{background:#16a34a;color:#fff}
+.input,textarea,select{padding:9px;border:1.5px solid #999;border-radius:6px;width:100%;font-size:12px;background:#fff}
+label{font-weight:bold;font-size:11px;color:#0f1f3a;display:block;margin-bottom:3px}
+.mainGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rightCol{border-left:2px dashed #aaa;padding-left:12px}
+.rowFlex{display:flex;gap:8px;align-items:start;margin:8px 0}
+.titleBar{background:#0f1f3a;color:#fff;padding:7px;border-radius:6px;text-align:center;font-size:12px;font-weight:bold;margin-bottom:10px}
+.elasticBox{min-height:55px;resize:none;overflow:hidden;line-height:1.6;white-space:pre-wrap}
+.hint{font-size:9px;color:#666}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:10px}
+.modalBox{background:#fff;width:100%;max-width:900px;border-radius:12px;padding:16px;max-height:95vh;overflow:auto}
+.gridMap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:800px){.mainGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div>📝 إدخال جديد - <b id="cnt">0</b> متداول | <b id="cntAhkam">0</b> أحكام</div>
+<div>
+<button class="btn btn-gold" onclick="openImportModal()">📊 استيراد اكسل (متداول + أحكام)</button>
+<button class="btn btn-dark" onclick="location.href='tadeil.html'">✏️ تعديل</button>
+</div>
+</header>
+
+<div class="card">
+<div class="titleBar">إدخال قضية جديدة - بدون عضو وقرار - المفردات افتراضي لم ترد</div>
+<div class="mainGrid">
+<div class="rightCol">
+<div class="rowFlex"><label style="min-width:90px">رقم الاستئناف *</label><input id="inRaqm" class="input" style="width:100px"><label style="min-width:40px">سنة *</label><input id="inSana" class="input" style="width:70px"></div>
+<div class="rowFlex"><label style="min-width:90px">المستأنف<br><span class="hint">Enter للاسم التالي</span></label><textarea id="inMost" class="input elasticBox" placeholder="اسم أول ثم Enter" oninput="autoGrow(this)"></textarea></div>
+<div class="rowFlex"><label style="min-width:90px">ضده<br><span class="hint">Enter للاسم التالي</span></label><textarea id="inDed" class="input elasticBox" placeholder="اسم أول ثم Enter" oninput="autoGrow(this)"></textarea></div>
+<div class="rowFlex"><label style="min-width:90px">نوع الدعوى</label><input id="inNoa" class="input" style="width:160px"></div>
+<div class="rowFlex"><label style="min-width:90px">الجلسة القادمة *</label><input id="inQadima" type="date" class="input" style="width:150px"></div>
+<div class="rowFlex"><label style="min-width:90px">تاريخ القيد</label><input id="inQaid" type="date" class="input" style="width:150px"></div>
+</div>
+<div>
+<div class="rowFlex"><label style="min-width:110px">رقم المبتدأة</label><input id="inRaqmAwal" class="input" style="width:100px"></div>
+<div class="rowFlex"><label style="min-width:110px">سنة المبتدأة</label><input id="inSanaAwal" class="input" style="width:80px"></div>
+<div class="rowFlex"><label style="min-width:110px">المحكمة</label><input id="inMahkama" class="input" style="width:140px" list="mahList"><datalist id="mahList"></datalist></div>
+<div class="rowFlex"><label style="min-width:110px">حكم أول درجة</label><input id="inHokmAwal" type="date" class="input" style="width:150px"></div>
+<div class="rowFlex"><label style="min-width:110px">المفردات</label>
+<select id="inMof" class="input" style="width:140px">
+<option value="لم ترد" selected>لم ترد</option>
+<option value="وردت">وردت</option>
+<option value="مقابل">مقابل</option>
+<option value="فرعى">فرعى</option>
+<option value="التماس">التماس</option>
+</select>
+</div>
+<div class="rowFlex"><label style="min-width:110px">ملاحظات</label>
+<textarea id="inNotes" class="input elasticBox" style="width:140px;min-height:70px;background:#fffbe6" placeholder="ملحوظة..." oninput="autoGrow(this)"></textarea>
+</div>
+</div>
+</div>
+<button class="btn btn-green" onclick="addManual()" style="width:100%;margin-top:14px;padding:13px;font-size:14px">💾 حفظ القضية الجديدة</button>
+<div style="font-size:10px;color:#666;text-align:center;margin-top:5px">* الجلسة القادمة هتتحفظ في الأساسية + القادمة إجباري</div>
+</div>
+
+<!-- نافذة الاستيراد رجعت كاملة -->
+<div id="importModal" class="modal">
+<div class="modalBox">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>📊 استيراد اكسل</h3><button class="btn btn-dark" onclick="closeImportModal()">✖️ إغلاق</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+<div style="border:2px solid #0f1f3a;border-radius:10px;padding:12px">
+<h4 style="background:#0f1f3a;color:#fff;padding:6px;border-radius:6px;text-align:center">1️⃣ استيراد متداول</h4>
+<input type="file" id="fileV3" accept=".xlsx,.xls" style="margin-top:8px">
+<div id="mapV3" style="display:none;margin-top:8px"><div class="gridMap" id="colsV3"></div><button class="btn btn-green" onclick="saveV3()" style="width:100%;margin-top:8px">💾 حفظ المتداول</button></div>
+<div id="logV3" style="font-size:10px;background:#f8fafc;padding:4px;border-radius:4px;margin-top:4px"></div>
+</div>
+<div style="border:2px solid #C9A227;border-radius:10px;padding:12px">
+<h4 style="background:#C9A227;color:#000;padding:6px;border-radius:6px;text-align:center">2️⃣ استيراد أحكام</h4>
+<input type="file" id="fileAh" accept=".xlsx,.xls" style="margin-top:8px">
+<div id="mapAh" style="display:none;margin-top:8px"><div class="gridMap" id="colsAh"></div><button class="btn btn-green" onclick="saveAh()" style="width:100%;margin-top:8px">💾 حفظ الأحكام</button></div>
+<div id="logAh" style="font-size:10px;background:#f8fafc;padding:4px;border-radius:4px;margin-top:4px"></div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+var DATA=JSON.parse(localStorage.getItem('D32_V3')||'[]');
+var DATA_AHKAM=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');
+var rawV3=[],headV3=[],rawAh=[],headAh=[];
+function toAr(n){return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function norm(s){return String(s||'').replace(/\s+/g,'').replace(/أ|إ|آ/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+function excelToDate(n){if(!n) return '';if(n instanceof Date){return n.getFullYear()+'/'+('0'+(n.getMonth()+1)).slice(-2)+'/'+('0'+n.getDate()).slice(-2);}var num=parseFloat(String(n).replace(',',''));if(!isNaN(num)&&num>30000){var d=new Date(Math.round((num-25569)*86400*1000));return d.getFullYear()+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2);}return String(n).trim();}
+function autoGrow(el){el.style.height='auto';el.style.height=(el.scrollHeight)+'px';}
+function upd(){document.getElementById('cnt').textContent=toAr(DATA.length);document.getElementById('cntAhkam').textContent=toAr(DATA_AHKAM.length);var set={};DATA.forEach(x=>{if(x.mahkama) set[x.mahkama.trim()]=1});var dl=document.getElementById('mahList');dl.innerHTML='';for(var k in set){var o=document.createElement('option');o.value=k;dl.appendChild(o);}} upd();
+function saveAll(){localStorage.setItem('D32_V3',JSON.stringify(DATA));localStorage.setItem('D32_AHKAM',JSON.stringify(DATA_AHKAM));upd();}
+function addManual(){
+ var raqm=document.getElementById('inRaqm').value.trim(),sana=document.getElementById('inSana').value.trim();
+ var qadima=document.getElementById('inQadima').value.trim();
+ if(!raqm||!sana){alert('رقم وسنة لازم');return;}
+ if(!qadima){alert('تاريخ الجلسة القادمة لازم');return;}
+ var qadimaSlash=qadima.replace(/-/g,'/');
+ DATA.push({id:Date.now()+Math.random(),raqm:raqm,sana:sana,
+ most:document.getElementById('inMost').value.trim().split('\n').filter(x=>x.trim()).join(' / '),
+ mostanef:document.getElementById('inMost').value.trim().split('\n').filter(x=>x.trim()).join(' / '),
+ ded:document.getElementById('inDed').value.trim().split('\n').filter(x=>x.trim()).join(' / '),
+ noa:document.getElementById('inNoa').value.trim(),code:'',qar:'',
+ mofradat:document.getElementById('inMof').value||'لم ترد',mof:document.getElementById('inMof').value||'لم ترد',
+ molahazat:document.getElementById('inNotes').value.trim(),notes:document.getElementById('inNotes').value.trim(),
+ galsaAsasia:qadimaSlash,galsa:qadimaSlash,galsaQadima:qadimaSlash,tar:qadimaSlash,
+ tarQaid:document.getElementById('inQaid').value.replace(/-/g,'/'),
+ tarHokmAwal:document.getElementById('inHokmAwal').value.replace(/-/g,'/'),
+ raqmAwal:document.getElementById('inRaqmAwal').value.trim(),sanaAwal:document.getElementById('inSanaAwal').value.trim(),mahkama:document.getElementById('inMahkama').value.trim(),jalsat:[]});
+ saveAll();
+ ['inRaqm','inSana','inMost','inDed','inNoa','inQadima','inQaid','inHokmAwal','inRaqmAwal','inSanaAwal','inMahkama','inNotes'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('inMof').value='لم ترد';
+ alert('✅ تم حفظ القضية\nالأساسية = القادمة = '+qadimaSlash);
+}
+function openImportModal(){document.getElementById('importModal').style.display='flex';}
+function closeImportModal(){document.getElementById('importModal').style.display='none';}
+function makeV3(){
+ var fields=[{k:'raqm',l:'رقم الاستئناف',kw:['رقم الاستئناف']},{k:'sana',l:'سنة الاستئناف',kw:['سنة الاستئناف']},{k:'most',l:'المستأنف',kw:['اسم المستأنف']},{k:'ded',l:'ضده',kw:['المستأنف ضده']},{k:'noa',l:'نوع الدعوى',kw:['نوع الدعوى']},{k:'code',l:'عضو A-G',kw:['كود','عضو']},{k:'mofradat',l:'المفردات',kw:['المفردات']},{k:'molahazat',l:'ملاحظات',kw:['ملاحظات']},{k:'galsaQadima',l:'الجلسة القادمة',kw:['الجلسة القادمه']},{k:'qar',l:'القرار',kw:['القرار']},{k:'tarQaid',l:'تاريخ القيد',kw:['تاريخ القيد']},{k:'tarHokmAwal',l:'حكم أول درجة',kw:['تاريخ حكم اول']},{k:'raqmAwal',l:'رقم المبتدأة',kw:['رقم الدعوى المبتدأة']},{k:'sanaAwal',l:'سنة المبتدأة',kw:['سنة الدعوى المبتدأة']},{k:'mahkama',l:'المحكمة',kw:['المحكمة']}];
+ var h='';fields.forEach(f=>{h+='<div><label>'+f.l+'</label><select id="V3_'+f.k+'"><option value="-1">--</option>';for(var i=0;i<headV3.length;i++){var sel=false;for(var x=0;x<f.kw.length;x++) if(norm(headV3[i]).indexOf(norm(f.kw[x]))>-1) sel=true;h+='<option value="'+i+'" '+(sel?'selected':'')+'>'+String.fromCharCode(65+i)+' - '+headV3[i]+'</option>';}h+='</select></div>';});document.getElementById('colsV3').innerHTML=h;
+}
+function makeAh(){
+ var fields=[{k:'raqm',l:'رقم الاستئناف',kw:['رقم الاستئناف']},{k:'sana',l:'سنة الاستئناف',kw:['سنة الاستئناف']},{k:'most',l:'المستأنف',kw:['اسم المستأنف']},{k:'ded',l:'ضده',kw:['المستأنف ضده']},{k:'code',l:'عضو A-G',kw:['كود','عضو']},{k:'tarHokm',l:'تاريخ الحكم',kw:['تاريخ الحكم']},{k:'qar',l:'المنطوق',kw:['منطوق الحكم']}];
+ var h='';fields.forEach(f=>{h+='<div><label>'+f.l+'</label><select id="AH_'+f.k+'"><option value="-1">--</option>';for(var i=0;i<headAh.length;i++){var sel=false;for(var x=0;x<f.kw.length;x++) if(norm(headAh[i]).indexOf(norm(f.kw[x]))>-1) sel=true;h+='<option value="'+i+'" '+(sel?'selected':'')+'>'+String.fromCharCode(65+i)+' - '+headAh[i]+'</option>';}h+='</select></div>';});document.getElementById('colsAh').innerHTML=h;
+}
+document.getElementById('fileV3').addEventListener('change',function(e){var r=new FileReader();r.onload=function(ev){var wb=XLSX.read(ev.target.result,{type:'binary'});rawV3=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});headV3=rawV3[0];document.getElementById('logV3').innerHTML=headV3.join(' | ');makeV3();document.getElementById('mapV3').style.display='block';};r.readAsBinaryString(e.target.files[0]);});
+document.getElementById('fileAh').addEventListener('change',function(e){var r=new FileReader();r.onload=function(ev){var wb=XLSX.read(ev.target.result,{type:'binary'});rawAh=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});headAh=rawAh[0];document.getElementById('logAh').innerHTML=headAh.join(' | ');makeAh();document.getElementById('mapAh').style.display='block';};r.readAsBinaryString(e.target.files[0]);});
+function saveV3(){
+ var keys=['raqm','sana','most','ded','noa','code','mofradat','molahazat','galsaQadima','qar','tarQaid','tarHokmAwal','raqmAwal','sanaAwal','mahkama'];var idx={};keys.forEach(k=> idx[k]=parseInt(document.getElementById('V3_'+k).value));var out=[];
+ for(var i=1;i<rawV3.length;i++){var row=rawV3[i];if(!row) continue;if(idx.raqm>-1&&!row[idx.raqm]) continue;out.push({id:Date.now()+i+Math.random(),raqm:idx.raqm>-1?String(row[idx.raqm]||'').trim():'',sana:idx.sana>-1?String(row[idx.sana]||'').trim():'',most:idx.most>-1?String(row[idx.most]||'').trim():'',mostanef:idx.most>-1?String(row[idx.most]||'').trim():'',ded:idx.ded>-1?String(row[idx.ded]||'').trim():'',noa:idx.noa>-1?String(row[idx.noa]||'').trim():'',code:idx.code>-1?String(row[idx.code]||'').trim():'',mofradat:idx.mofradat>-1?String(row[idx.mofradat]||'').trim():'',mof:idx.mofradat>-1?String(row[idx.mofradat]||'').trim():'',molahazat:idx.molahazat>-1?String(row[idx.molahazat]||'').trim():'',notes:idx.molahazat>-1?String(row[idx.molahazat]||'').trim():'',qar:idx.qar>-1?String(row[idx.qar]||'').trim():'',galsaQadima:idx.galsaQadima>-1?excelToDate(row[idx.galsaQadima]):'',galsaAsasia:idx.galsaQadima>-1?excelToDate(row[idx.galsaQadima]):'',galsa:idx.galsaQadima>-1?excelToDate(row[idx.galsaQadima]):'',tar:idx.galsaQadima>-1?excelToDate(row[idx.galsaQadima]):'',tarQaid:idx.tarQaid>-1?excelToDate(row[idx.tarQaid]):'',tarHokmAwal:idx.tarHokmAwal>-1?excelToDate(row[idx.tarHokmAwal]):'',raqmAwal:idx.raqmAwal>-1?String(row[idx.raqmAwal]||'').trim():'',sanaAwal:idx.sanaAwal>-1?String(row[idx.sanaAwal]||'').trim():'',mahkama:idx.mahkama>-1?String(row[idx.mahkama]||'').trim():'',jalsat:[]});}
+ DATA=out;saveAll();alert('✅ متداول: '+out.length+' - الأساسية = القادمة');
+}
+function saveAh(){
+ var keys=['raqm','sana','most','ded','code','tarHokm','qar'];var idx={};keys.forEach(k=> idx[k]=parseInt(document.getElementById('AH_'+k).value));var out=[];
+ for(var i=1;i<rawAh.length;i++){var row=rawAh[i];if(!row) continue;if(idx.raqm>-1&&!row[idx.raqm]) continue;out.push({raqm:idx.raqm>-1?String(row[idx.raqm]||'').trim():'',sana:idx.sana>-1?String(row[idx.sana]||'').trim():'',mostanef:idx.most>-1?String(row[idx.most]||'').trim():'',ded:idx.ded>-1?String(row[idx.ded]||'').trim():'',code:idx.code>-1?String(row[idx.code]||'').trim():'',tarHokm:idx.tarHokm>-1?excelToDate(row[idx.tarHokm]):'',qar:idx.qar>-1?String(row[idx.qar]||'').trim():'',mantouq:idx.qar>-1?String(row[idx.qar]||'').trim():''});}
+ DATA_AHKAM=out;saveAll();alert('✅ أحكام: '+out.length);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial;background:#f5f6f7;direction:rtl;padding-bottom:40px}
+header{background:#0A2342;color:#fff;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.nav{background:#fff;border-bottom:2px solid #0A2342;display:flex;gap:4px;padding:6px 10px;overflow-x:auto;position:sticky;top:0;z-index:50}
+.nav button{border:none;background:#eee;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;font-size:12px}
+.nav button.active{background:#0A2342;color:#fff}
+.container{padding:10px;max-width:1200px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:12px}
+.hidden{display:none!important}
+.searchRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.searchRow input, .searchRow select, input, select, textarea{padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.btn{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;font-size:12px}
+.btn-navy{background:#0A2342;color:#fff}.btn-gold{background:#C9A86A;color:#000}.btn-red{background:#c00;color:#fff}.btn-outline{background:#fff;border:1px solid #999}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{border:1px solid #ddd;padding:6px;text-align:center}
+th{background:#0A2342;color:#fff}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center;z-index:999}
+.modal-content{background:#fff;width:96%;max-width:900px;max-height:90vh;overflow:auto;border-radius:10px;padding:12px}
+.topCase{background:#0A2342;color:#fff;padding:8px;border-radius:6px;margin-bottom:6px}
+.counters{background:#C9A86A;padding:4px 8px;border-radius:20px;display:inline-block;margin-bottom:6px;font-size:11px}
+.split{display:flex;gap:8px;flex-wrap:wrap}
+.splitBox{flex:1;min-width:260px;background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:8px}
+.reasonsBox{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.reasonsBox button{font-size:10px;padding:3px 6px}
+.decisionInput{width:100%;min-height:50px}
+.hokmModalSplit{display:flex;gap:8px}
+.hokmBox{flex:1;border-radius:8px;padding:8px}
+.hokmBox.qat3i{background:#ffeaea;border:1px solid #f5c2c2}
+.hokmBox.tamhidi{background:#eaf4ff;border:1px solid #b6d4fe}

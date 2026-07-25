@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>د32 - الجلسات - نهائي معدل نهائي - بالنتيجة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma}
+body{background:#0e1627;direction:rtl;padding:6px;height:100vh;display:flex;flex-direction:column}
+header{background:#0f1f3a;color:#fff;padding:8px 14px;border-radius:10px;display:flex;justify-content:space-between}
+.card{background:#fff;padding:8px;border-radius:10px;margin-top:6px;display:flex;flex-direction:column;flex:1;overflow:hidden}
+.btn{padding:7px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:11px}
+.btn-navy{background:#0A2342;color:#fff}.btn-gold{background:#C9A227;color:#000}.btn-dark{background:#333;color:#fff}.btn-red{background:#b00020;color:#fff}
+.btn-code{border:2px solid #0A2342;background:#fff;color:#0A2342;padding:7px 0;width:38px;border-radius:6px;font-weight:bold;cursor:pointer;margin:2px}
+.btn-qarar{background:#fff;border:1px solid #999;padding:7px 4px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;margin:2px;text-align:center}
+.btn-clear{background:#f8bbd0;color:#880e4f;border:1px solid #f48fb1;padding:7px 4px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;margin:2px;width:100%}
+.btn-damm{background:#4A1A8C;color:#fff;border:none;width:100%;padding:11px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
+.date-triple{display:inline-flex;align-items:center;gap:2px;background:#fff;border:2px solid #888;border-radius:8px;padding:4px 8px}
+.date-triple input{width:38px;border:none;text-align:center;font-weight:bold;outline:none;font-size:13px;background:transparent}
+.date-triple span{font-weight:bold;font-size:14px}
+.table-wrap{flex:1;overflow:auto;border:1px solid #999;border-radius:6px;background:#fff}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{position:sticky;top:0;background:#FF8C00;color:#000;padding:6px 2px;font-size:11px;border:1px solid #000}
+td{padding:5px 3px;border-bottom:1px solid #ddd;font-size:11px;text-align:center;cursor:pointer}
+.col-roll{width:40px;background:#FFE4B5!important}.col-raqm{width:130px}.col-most,.col-ded{width:150px;white-space:normal!important;text-align:right!important}.col-mof{width:45px;background:#e3f2fd!important}.col-prev{width:80px;background:#f0f0f0!important}.col-member{width:35px}.col-ta2gil{width:80px;background:#fff3cd!important;font-weight:bold}.col-qarar{width:180px;white-space:normal!important;text-align:right!important;background:#e8f5e9!important}
+tr.selected{background:#d6eaff!important}tr.selected td{background:#d6eaff!important}
+#modalTasdeed{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:9999;padding:8px;overflow:auto}
+#modalBox{background:#fff;border-radius:12px;max-width:1400px;margin:10px auto;border:3px solid #0A2342;display:flex;flex-direction:column}
+#modalHead{background:#0f1f3a;color:#fff;padding:10px;display:flex;justify-content:space-between}
+.split{display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px;flex:1}
+.box{border:2px solid #bbb;border-radius:10px;padding:10px}.box.right{border-color:#b00020;background:#fff9f9}
+.topCase{background:#0f1f3a;color:#fff;padding:8px;border-radius:6px;text-align:center;margin:8px 10px 0 10px;font-weight:bold;line-height:1.7}
+.qarar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.dropdown-wrap{position:relative;display:inline-block;width:100%}
+.dropdown{position:absolute;top:100%;right:0;left:0;background:#fff;border:2px solid #0A2342;border-radius:8px;z-index:500;box-shadow:0 8px 20px rgba(0,0,0,.4);display:none;max-height:280px;overflow:auto}
+.dropdown button{display:block;width:100%;text-align:right;padding:9px 10px;border:none;background:#fff;border-bottom:1px solid #eee;font-size:11px;font-weight:bold;cursor:pointer}
+.dropdown button:hover{background:#0A2342;color:#fff}
+.bottom-bar{background:#e8f5e9;border:2px solid #0a7a42;border-radius:0 0 10px 10px;margin:0;padding:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;width:100%}
+.modalSmall{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10000;align-items:center;justify-content:center}
+.modalSmallBox{background:#fff;padding:15px;border-radius:12px;width:460px;border:3px solid #0A2342}
+</style>
+</head>
+<body>
+<header><div>📅 د٣٢ - الجلسات | العدد <b id="cnt"></b> | أحكام <b id="cntAhkam"></b></div><div style="display:flex;gap:6px"><button class="btn btn-gold" onclick="showStats()">📊 إحصائية</button></div></header>
+<div class="card">
+<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:8px;background:#f8f9fa;border-radius:8px;border:1px solid #ddd;margin-bottom:6px">
+<div><b>تاريخ الجلسة الأساسية</b><br><div class="date-triple"><input id="qsDate_d" maxlength="2" placeholder="يوم"><span>/</span><input id="qsDate_m" maxlength="2" placeholder="شهر"><span>/</span><input id="qsDate_y" maxlength="4" placeholder="سنة"></div></div>
+<button class="btn btn-navy" onclick="searchS()">🔍 بحث</button><button class="btn btn-gold" onclick="openTasdeed()">📝 تسديد</button><button class="btn btn-dark" onclick="printRolls()">🖨️ طباعة</button><div id="logS" style="font-weight:bold;color:#0A2342"></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th class="col-roll">رول</th><th class="col-raqm">رقم/سنة</th><th class="col-most">المستأنف</th><th class="col-ded">ضده</th><th class="col-mof">المفردات</th><th class="col-prev">السابقة</th><th class="col-member">عضو</th><th class="col-ta2gil">التأجيل</th><th class="col-qarar">القرار</th></tr></thead><tbody id="resBody"><tr><td colspan="9">اكتب التاريخ</td></tr></tbody></table></div>
+</div>
+
+<div id="modalTasdeed"><div id="modalBox">
+<div id="modalHead"><div><button class="btn" style="background:#ddd;color:#000" onclick="prevCase()">⬅️ السابق</button> <span id="tasdeedCounter" style="background:#C9A227;color:#000;padding:5px 12px;border-radius:20px;margin:0 8px;font-weight:bold">١ / ١</span> <button class="btn" style="background:#ddd;color:#000" onclick="nextCase()">التالي ➡️</button></div><button class="btn btn-red" onclick="closeM()">✖️</button></div>
+<div id="tasdeedTop" class="topCase"></div>
+<div class="split">
+<div class="box right">
+<div style="display:flex;gap:10px"><div style="flex:0 0 170px"><b>تاريخ التأجيل</b><div class="date-triple" style="width:100%"><input id="tadjil_d" maxlength="2"><span>/</span><input id="tadjil_m" maxlength="2"><span>/</span><input id="tadjil_y" maxlength="4"></div>
+<!-- ✅ التعديل الجديد - قائمة النتيجة -->
+<select id="natigaSelect" onchange="applyNatigaDate(this.value)" style="width:100%;margin-top:6px;padding:7px;border:2px solid #0A2342;border-radius:6px;font-weight:bold;background:#fff3cd">
+<option>-- من النتيجة: الشهر القادم + اللي بعده فقط --</option>
+</select>
+</div><div style="flex:1"><b>القرار</b><textarea id="decisionText" style="width:100%;min-height:50px;border:2px solid #0A2342;border-radius:6px;padding:6px;font-weight:bold"></textarea></div></div>
+<label style="margin-top:10px;display:block;font-weight:bold;background:#0A2342;color:#fff;padding:4px 8px;border-radius:4px">أزرار القرارات:</label>
+<div class="qarar-grid">
+<button class="btn-qarar" onclick="addQarar('للمفردات')">للمفردات</button>
+<div class="dropdown-wrap"><button class="btn-qarar" style="background:#FFE4B5;width:100%" onclick="toggleElan()">للإعلان ⬇️</button><div id="elanDropdown" class="dropdown">
+<button onclick="addQarar('للإعلان بأصل الصحيفة')">للإعلان بأصل الصحيفة</button>
+<button onclick="addQarar('للإعلان بالتجديد من الشطب')">للإعلان بالتجديد من الشطب</button>
+<button onclick="addQarar('للإعلان بالتعجيل')">للإعلان بالتعجيل</button>
+<button onclick="addQarar('للإعلان بالتأجيل الإداري')">للإعلان بالتأجيل الإداري</button>
+<button onclick="addQarar('للإعلان بالحضور شخصيا')">للإعلان بالحضور شخصيا</button>
+<button onclick="addQarar('للإعلان بورود التقرير')">للإعلان بورود التقرير</button>
+<button onclick="addQarar('للإعلان بالإرشاد')">للإعلان بالإرشاد</button>
+</div></div>
+<button class="btn-qarar" onclick="addQarar('لإعادة الإعلان')">لإعادة الإعلان</button>
+<button class="btn-qarar" onclick="addQarar('للمستندات')">للمستندات</button>
+<button class="btn-qarar" onclick="addQarar('للاطلاع')">للاطلاع</button>
+<button class="btn-qarar" onclick="addQarar('للمذكرات')">للمذكرات</button>
+<button class="btn-qarar" onclick="addQarar('لإقامة فرعي')">لإقامة فرعي</button>
+<button class="btn-qarar" onclick="addQarar('لنظره مع آخر')">لنظره مع آخر</button>
+<button class="btn-clear" onclick="clearQarar()">🗑️ مسح</button>
+</div>
+<div style="display:flex;gap:6px;margin-top:12px">
+<button class="btn btn-gold" style="flex:2;padding:12px" onclick="doTa2gil()">💾 حفظ التأجيل</button>
+<button class="btn btn-dark" style="flex:1" onclick="doShatb()">شطب</button>
+<div class="dropdown-wrap" style="flex:1"><button class="btn" style="background:#7a2e00;color:#fff;width:100%;padding:12px" onclick="toggleHokm()">⚖️ حكم جلسة اليوم ⬇️</button><div id="hokmDropdown" class="dropdown">
+<button onclick="addHokm('وقف جزائي لمدة شهر')">وقف جزائي</button>
+<button onclick="openTahqiqModal()">حكم تحقيق</button>
+<button onclick="openKhobara('خبراء')">خبراء</button>
+<button onclick="openKhobara('طب شرعي')">طب شرعي</button>
+<button onclick="addQarar('استجواب')">استجواب</button>
+<button onclick="doKaanLamYakun()" style="background:#ffe0e0;color:#b00020">اعتبار كأن لم يكن</button>
+</div></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+  <div class="box" style="border-color:#0A2342;background:#f0f4ff;padding:10px">
+    <label style="font-weight:bold">تاريخ الحجز للحكم</label>
+    <div class="date-triple" style="width:100%"><input id="hagz_d" maxlength="2"><span>/</span><input id="hagz_m" maxlength="2"><span>/</span><input id="hagz_y" maxlength="4"></div>
+    <label style="margin-top:8px;display:block;font-weight:bold;background:#0A2342;color:#fff;padding:4px 8px;border-radius:4px">أكواد القضاة:</label>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px">
+      <button class="btn-code" onclick="doHagzCode('A')">A</button><button class="btn-code" onclick="doHagzCode('B')">B</button><button class="btn-code" onclick="doHagzCode('C')">C</button><button class="btn-code" onclick="doHagzCode('D')">D</button>
+      <button class="btn-code" onclick="doHagzCode('E')">E</button><button class="btn-code" onclick="doHagzCode('F')">F</button><button class="btn-code" onclick="doHagzCode('G')">G</button>
+    </div>
+  </div>
+  <div class="box" style="border-color:#4A1A8C;background:#fff;padding:8px;border-width:2px">
+    <button class="btn-damm" onclick="openDammModal()">ضم لرول آخر</button>
+  </div>
+</div>
+
+</div>
+<div class="bottom-bar"><div id="lastInfo" style="flex:1">لا يوجد</div><div style="display:flex;gap:6px"><button class="btn btn-dark" onclick="nextCase()">التالي ➡️</button><button class="btn btn-red" onclick="undoLast()">↩️ تراجع</button></div></div>
+</div></div>
+
+<div id="tahqiqModal" class="modalSmall"><div class="modalSmallBox"><h3 style="text-align:center">⚖️ حكم تحقيق</h3><label>تاريخ التحقيق</label><div class="date-triple" style="width:100%;margin:8px 0"><input id="tah_d" maxlength="2"><span>/</span><input id="tah_m" maxlength="2"><span>/</span><input id="tah_y" maxlength="4"></div><label>سبب التحقيق</label><textarea id="tahReason" style="width:100%;height:60px;border:1px solid #999;border-radius:6px;padding:6px"></textarea><div style="display:flex;gap:6px;margin-top:12px"><button class="btn btn-navy" style="flex:1;padding:10px" onclick="saveTahqiqDirect()">💾 حفظ</button><button class="btn btn-dark" style="flex:1" onclick="document.getElementById('tahqiqModal').style.display='none'">إلغاء</button></div></div></div>
+<div id="khobaraModal" class="modalSmall"><div class="modalSmallBox" style="width:460px"><h3 id="khobaraTitle" style="text-align:center">🩺 طب شرعي</h3><label>جلسة عدم سداد</label><div class="date-triple" style="width:100%;margin:6px 0"><input id="kh1_d" maxlength="2"><span>/</span><input id="kh1_m" maxlength="2"><span>/</span><input id="kh1_y" maxlength="4"></div><label>جلسة سداد</label><div class="date-triple" style="width:100%;margin:6px 0"><input id="kh2_d" maxlength="2"><span>/</span><input id="kh2_m" maxlength="2"><span>/</span><input id="kh2_y" maxlength="4"></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-navy" style="flex:1" onclick="saveKhobara()">حفظ</button><button class="btn btn-dark" style="flex:1" onclick="document.getElementById('khobaraModal').style.display='none'">إلغاء</button></div></div></div>
+<div id="dammModal" class="modalSmall"><div class="modalSmallBox" style="width:500px"><h3 style="text-align:center;background:#4A1A8C;color:#fff;padding:8px;border-radius:8px">🔗 ضم استئناف لرول آخر</h3><div id="dammInfo" style="background:#f3e5f5;padding:8px;margin:10px 0;border-radius:6px;font-weight:bold;text-align:center"></div><label>اختر الرول:</label><select id="dammSelect" style="width:100%;padding:10px;border:2px solid #4A1A8C;border-radius:6px;margin:8px 0;font-weight:bold"></select><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" style="background:#4A1A8C;color:#fff;flex:1;padding:10px" onclick="doDamm()">✅ تأكيد الضم</button><button class="btn btn-dark" style="flex:1" onclick="document.getElementById('dammModal').style.display='none'">إلغاء</button></div></div></div>
+<div id="statsModal" class="modalSmall"><div class="modalSmallBox" style="width:500px"><h3 style="text-align:center">📊 إحصائية الجلسة</h3><div id="statsBody" style="margin-top:10px"></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-dark" style="flex:1" onclick="document.getElementById('statsModal').style.display='none'">إغلاق</button></div></div></div>
+
+<script>
+var DATA=JSON.parse(localStorage.getItem('D32_V3')||localStorage.getItem('D32_FINAL')||'[]');
+var AHKAM=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');
+var LAST=JSON.parse(localStorage.getItem('D32_LAST')||'null');
+var curKhobaraType='خبراء';
+var TEMP_SABAB='';
+function displayMofradat(m){m=String(m||'').trim();if(m==='مطلوبة'||m==='مطلوب') return 'لم ترد'; if(!m) return ''; return m;}
+function toAr(n){return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function toArText(s){return String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function updateCounts(){
+  document.getElementById('cnt').textContent=toAr(DATA.length);
+  document.getElementById('cntAhkam').textContent=toAr(AHKAM.length);
+  if(LAST){
+    document.getElementById('lastInfo').innerHTML='<b>آخر:</b> '+toArText(LAST.raqm+' / '+LAST.sana)+' | '+(LAST.mostanef||'')+' | تاريخ: '+toArText(LAST.date||'')+' | قرار: '+(LAST.qarar||'')+' | <span style="background:#C9A227;padding:2px 6px;border-radius:6px">سبب: '+(LAST.sabab||'')+'</span>';
+  }
+}
+(function(){var y=new Date().getFullYear();['qsDate','tadjil','hagz','tah','kh1','kh2'].forEach(p=>{var el=document.getElementById(p+'_y');if(el)el.value=y;});})();
+function cleanDate(s){if(!s)return'';s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/-/g,'/').trim();var m=s.match(/\d+/g);if(!m||m.length<3)return'';var d,mo,ye;if(m[0].length==4){ye=m[0];mo=m[1];d=m[2];}else{d=m[0];mo=m[1];ye=m[2];if(ye.length==2)ye='20'+ye;}return ye+'/'+String(mo).padStart(2,'0')+'/'+String(d).padStart(2,'0');}
+function formatYMD(s){return cleanDate(s)||s;}
+function parseDateStr(s){var cd=cleanDate(s);if(!cd)return null;var p=cd.split('/');return{str:cd,y:parseInt(p[0]),mo:parseInt(p[1]),d:parseInt(p[2])};}
+function getTripleDate(p){var d=document.getElementById(p+'_d').value,m=document.getElementById(p+'_m').value,y=document.getElementById(p+'_y').value;if(!d||!m||!y)return'';return cleanDate(y+'/'+m+'/'+d);}
+function datesEqual(a,b){a=cleanDate(a);b=cleanDate(b);if(!a||!b)return false;var pa=a.split('/').map(Number),pb=b.split('/').map(Number);return pa[0]==pb[0]&&pa[1]==pb[1]&&pa[2]==pb[2];}
+function addQarar(t){
+  var el=document.getElementById('decisionText');
+  if(!el.value.trim())el.value=t;
+  else if(!el.value.includes(t))el.value=el.value.trim()+' و '+t;
+  if(!TEMP_SABAB){TEMP_SABAB=t.replace(/^[ل]+/,'').trim();}
+  document.getElementById('elanDropdown').style.display='none';
+  document.getElementById('hokmDropdown').style.display='none';
+}
+function clearQarar(){document.getElementById('decisionText').value='';TEMP_SABAB='';}
+function toggleElan(){var d=document.getElementById('elanDropdown');d.style.display=d.style.display=='block'?'none':'block';document.getElementById('hokmDropdown').style.display='none';}
+function toggleHokm(){var d=document.getElementById('hokmDropdown');d.style.display=d.style.display=='block'?'none':'block';document.getElementById('elanDropdown').style.display='none';}
+function addHokm(t){document.getElementById('decisionText').value=t;if(!TEMP_SABAB){TEMP_SABAB=t.replace(/^[ل]+/,'').trim();}document.getElementById('hokmDropdown').style.display='none';}
+function openTahqiqModal(){document.getElementById('hokmDropdown').style.display='none';document.getElementById('tahqiqModal').style.display='flex';}
+function saveTahqiqDirect(){var f=getTripleDate('tah');if(!f){alert('اكتب تاريخ التحقيق');return;}var reason=document.getElementById('tahReason').value.trim();var txt='تحقيق جلسة '+formatYMD(f);if(reason) txt+=' - '+reason;document.getElementById('decisionText').value=txt;TEMP_SABAB='تحقيق';document.getElementById('tadjil_d').value=document.getElementById('tah_d').value;document.getElementById('tadjil_m').value=document.getElementById('tah_m').value;document.getElementById('tadjil_y').value=document.getElementById('tah_y').value;document.getElementById('tahqiqModal').style.display='none';setTimeout(()=>{doTa2gil();},100);}
+function openKhobara(type){curKhobaraType=type;document.getElementById('khobaraTitle').textContent=type=='خبراء'?'📋 خبراء':'🩺 طب شرعي';document.getElementById('hokmDropdown').style.display='none';document.getElementById('khobaraModal').style.display='flex';}
+function detectHalat(txt){txt=String(txt||'');if(txt.indexOf('تحقيق')>-1) return 'تحقيق';if(txt.indexOf('طب شرعي')>-1) return 'طب شرعي';if(txt.indexOf('خبراء')>-1||txt.indexOf('خبير')>-1) return 'خبراء';if(txt.indexOf('استجواب')>-1) return 'استجواب';return 'متداول';}
+function getRaqumDisplay(ap, targetDateStr){
+  if(!ap.dammList || ap.dammList.length==0) return ap.raqm+' / '+ap.sana;
+  var combined=[ap.raqm+' / '+ap.sana];
+  var hasFuture=false;
+  ap.dammList.forEach(d=>{if(!targetDateStr ||!d.dammDate ||!datesEqual(d.dammDate, targetDateStr)){combined.push(d.raqm+' / '+d.sana);hasFuture=true;}});
+  if(!hasFuture) return ap.raqm+' / '+ap.sana;
+  return combined.join(' و ');
+}
+DATA=DATA.map((x,i)=>{x.galsa=cleanDate(x.galsa||'');x.tar=cleanDate(x.tar||'');x.galsaAsasia=cleanDate(x.galsaAsasia||x.galsa||'');x.id=x.id||i+1;if(!x.jalsat)x.jalsat=[];x.jalsat=x.jalsat.map(j=>{j.tarikh=cleanDate(j.tarikh||'');j.halat=j.halat||detectHalat(j.qarar||'');return j;});if(!x.halat) x.halat='متداول';if(x.zawgy===undefined) x.zawgy=1;if(!x.dammList) x.dammList=[];return x;});
+function saveData(){localStorage.setItem('D32_V3',JSON.stringify(DATA));localStorage.setItem('D32_FINAL',JSON.stringify(DATA));localStorage.setItem('D32_AHKAM',JSON.stringify(AHKAM));localStorage.setItem('D32_LAST',JSON.stringify(LAST));updateCounts();}
+updateCounts();
+var currentList=[],currentIdx=0,lastSearchDate='',selectedRow=-1;
+
+// ====== ✅ كود النتيجة الجديد فقط ======
+function getAgendaList(){
+ try{
+  var full=JSON.parse(localStorage.getItem('D32_NATIGA_FULL')||'[]');
+  if(full.length==0){
+   var v5=JSON.parse(localStorage.getItem('D32_NATIGA_V5')||'{}');
+   var list=[];
+   Object.keys(v5).forEach(k=>{if(v5[k].dates) list=list.concat(v5[k].dates);});
+   if(list.length>0) full=list;
+  }
+  return full;
+ }catch(e){return []}
+}
+function loadNatigaOptions(){
+ var cur=lastSearchDate || getTripleDate('qsDate');
+ var sel=document.getElementById('natigaSelect');
+ if(!sel) return;
+ var all=getAgendaList();
+ sel.innerHTML='<option value="">-- اختار من النتيجة: الشهر القادم واللي بعده فقط --</option>';
+ if(!cur || all.length==0){ sel.innerHTML='<option>لا يوجد أجندة محفوظة - ادخل النتيجة أولا</option>'; return; }
+ var cd=parseDateStr(cur); if(!cd) return;
+ var m1=cd.mo+1, y1=cd.y; if(m1>12){m1=1; y1++}
+ var m2=m1+1, y2=y1; if(m2>12){m2=1; y2++}
+ var filtered=all.filter(s=>{
+  var p=s.split('/'); // yyyy/mm/dd
+  var yy=parseInt(p[0]), mm=parseInt(p[1]);
+  return (yy==y1 && mm==m1) || (yy==y2 && mm==m2);
+ }).sort();
+ if(filtered.length==0){ sel.innerHTML='<option>لا يوجد جلسات في '+y1+'/'+String(m1).padStart(2,'0')+' و '+y2+'/'+String(m2).padStart(2,'0')+'</option>'; return; }
+ filtered.forEach(d=>{ var opt=document.createElement('option'); opt.value=d; opt.textContent=d; sel.appendChild(opt); });
+}
+function applyNatigaDate(val){
+ if(!val) return;
+ var p=val.split('/'); // yyyy/mm/dd
+ document.getElementById('tadjil_d').value=p[2];
+ document.getElementById('tadjil_m').value=p[1];
+ document.getElementById('tadjil_y').value=p[0];
+}
+// ====== نهاية كود النتيجة ======
+
+function searchS(){
+  var ds=getTripleDate('qsDate');if(!ds){alert('اكتب التاريخ');return;}
+  var t=parseDateStr(ds);if(!t)return;lastSearchDate=t.str;
+  var f=[],seen={};
+  DATA.forEach(ap=>{
+    if(ap.dammTo){if(!ap.dammDate ||!datesEqual(ap.dammDate, t.str)) return;}
+    var found=false;
+    if(ap.jalsat){ap.jalsat.forEach(j=>{var pd=parseDateStr(j.tarikh);if(pd&&datesEqual(pd.str,t.str)){var k=ap.raqm+''+ap.sana+''+pd.str;if(!seen[k]){seen[k]=true;f.push({ap:ap,j:j,apId:ap.id}); found=true;}}});}
+    if(!found){var b=ap.galsaAsasia||ap.galsa||'';if(b&&datesEqual(b,t.str)){var k=ap.raqm+''+ap.sana+''+t.str;if(!seen[k]){seen[k]=true;var j=ap.jalsat.find(x=>datesEqual(x.tarikh,t.str))||{tarikh:t.str,qarar:'',ta2gil:ap.galsaQadima||'',halat:ap.halat||'متداول'};f.push({ap:ap,j:j,apId:ap.id});}}}
+  });
+  f.sort((a,b)=>(parseInt(a.ap.raqm)||0)-(parseInt(b.ap.raqm)||0));
+  currentList=f;selectedRow=-1;renderTable(f,t.str);
+  loadNatigaOptions(); // ✅ تحديث قائمة النتيجة بعد البحث
+}
+function renderTable(list,targetStr){
+  var tbody=document.getElementById('resBody');if(!list.length){tbody.innerHTML='<tr><td colspan="9" style=color:red>لا يوجد في '+toArText(formatYMD(targetStr))+'</td></tr>';document.getElementById('logS').textContent='متداول: ٠';return;}
+  var orderMap={'متداول':1,'استجواب':2,'خبراء':3,'طب شرعي':3,'تحقيق':99};
+  var normal=[], tahqiq=[];
+  list.forEach(o=>{
+    var h=(o.j.halat||o.ap.halat||'متداول').trim();
+    if(h!='تحقيق' &&!orderMap[h]) h='متداول';
+    o._sortHalat=h;
+    if(h=='تحقيق') tahqiq.push(o); else normal.push(o);
+  });
+  normal.sort((a,b)=>{var oa=orderMap[a._sortHalat]||1;var ob=orderMap[b._sortHalat]||1;if(oa!=ob) return oa-ob;return (parseInt(a.ap.raqm)||0)-(parseInt(b.ap.raqm)||0);});
+  tahqiq.sort((a,b)=>(parseInt(a.ap.raqm)||0)-(parseInt(b.ap.raqm)||0));
+  var h='', gIdx=0;
+  function rowHtml(o,dRoll,gIdx){var ap=o.ap,j=o.j;var nextRaw=j.ta2gil||ap.galsaQadima||'';var nextDisp=(nextRaw&&!datesEqual(nextRaw,targetStr))?formatYMD(nextRaw):'—';var raqmDisp=getRaqumDisplay(ap, targetStr);return '<tr id="row_'+gIdx+'" onclick="selectRow('+gIdx+')"><td class="col-roll">'+toAr(dRoll)+'</td><td class="col-raqm"><b>'+toArText(raqmDisp)+'</b></td><td class="col-most">'+(ap.mostanef||'').substring(0,35)+'</td><td class="col-ded">'+(ap.ded||'').substring(0,35)+'</td><td class="col-mof">'+displayMofradat(ap.mofradat||ap.mof||'')+'</td><td class="col-prev">'+toArText(formatYMD(ap.galsaQadima||''))+'</td><td class="col-member"><b>'+toArText(ap.code||'')+'</b></td><td class="col-ta2gil">'+toArText(nextDisp)+'</td><td class="col-qarar">'+(j.qarar||'').substring(0,90)+'</td></tr>';}
+  var rn=1;normal.forEach(o=>{h+=rowHtml(o,rn,gIdx); gIdx++; rn++;});
+  if(tahqiq.length>0){h+='<tr style="height:22px;background:#eef2f7"><td colspan="9"></td></tr>'.repeat(3);h+='<tr style="background:#0277BD;color:#fff"><td colspan="9" style="padding:8px;text-align:center;font-weight:bold">⚖️ قضايا التحقيق - '+toAr(tahqiq.length)+' - تبدأ من ١</td></tr>';}
+  var rt=1;tahqiq.forEach(o=>{h+=rowHtml(o,rt,gIdx); gIdx++; rt++;});
+  tbody.innerHTML=h;currentList=normal.concat(tahqiq);document.getElementById('logS').textContent='متداول:'+toAr(normal.length)+' | تحقيق:'+toAr(tahqiq.length);
+}
+function selectRow(idx){if(selectedRow>=0){var pr=document.getElementById('row_'+selectedRow);if(pr)pr.classList.remove('selected');}selectedRow=idx;currentIdx=idx;var el=document.getElementById('row_'+idx); if(el) el.classList.add('selected');showCase();}
+function showCase(){
+  var o=currentList[currentIdx];if(!o)return;
+  var ap=o.ap;
+  document.getElementById('tasdeedTop').innerHTML='القضية رقم '+toAr(currentIdx+1)+' - الاستئناف '+toArText(getRaqumDisplay(ap,lastSearchDate))+' - '+(ap.mostanef||'').substring(0,25)+' - جلسة '+toArText(formatYMD(lastSearchDate));
+  document.getElementById('tasdeedCounter').textContent=toAr(currentIdx+1)+' / '+toAr(currentList.length);
+  var j=o.j;if(j.sababTa2gil){TEMP_SABAB=j.sababTa2gil;}else{TEMP_SABAB='';}document.getElementById('decisionText').value=j.qarar||'';
+  loadNatigaOptions();
+}
+function openTasdeed(){if(!currentList.length){alert('ابحث أولا');return;}if(selectedRow<0)selectRow(0);document.getElementById('modalTasdeed').style.display='block';showCase();loadNatigaOptions();}
+function closeM(){document.getElementById('modalTasdeed').style.display='none';}
+function prevCase(){if(currentIdx>0){currentIdx--;selectRow(currentIdx);}}
+function nextCase(){if(currentIdx < currentList.length-1){currentIdx++;selectRow(currentIdx);}else{alert('انتهى الرول');}}
+function autoNext(){document.getElementById('decisionText').value='';TEMP_SABAB='';document.getElementById('natigaSelect').selectedIndex=0;if(currentIdx < currentList.length-1){currentIdx++;selectRow(currentIdx);}else{alert('تم تسديد جميع الرولات');currentIdx=0;selectRow(0);}}
+function doTa2gil(){
+  var fmt=getTripleDate('tadjil');if(!fmt){alert('اكتب تاريخ التأجيل');return;}
+  var txt=document.getElementById('decisionText').value.trim();if(!txt){alert('اكتب القرار');return;}
+  if(!TEMP_SABAB){var first=txt.split(' و ')[0]||txt;TEMP_SABAB=first.replace(/^[ل]+/,'').trim().substring(0,40);}
+  var o=currentList[currentIdx];var ap=DATA.find(a=>a.id==o.apId);var backup=JSON.parse(JSON.stringify(ap));
+  if(txt.indexOf('للمفردات')>-1){
+    var curMof=String(ap.mofradat||ap.mof||'لم ترد').trim();
+    if(curMof==='وردت'){
+      if(!confirm('⚠️ تنبيه: المفردات وردت بالفعل\n'+ap.raqm+' / '+ap.sana+'\nهل تريد المتابعة؟')) return;
+      ap.mofradat='مطلوبة'; ap.mof='مطلوبة';
+    }else if(curMof==='التماس'){
+    }else{
+      ap.mofradat='مطلوبة'; ap.mof='مطلوبة';
+    }
+  }
+  var isTahqiq=txt.indexOf('تحقيق')>-1;
+  var jI=ap.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){ap.jalsat[jI].ta2gil=cleanDate(fmt);ap.jalsat[jI].qarar=txt;ap.jalsat[jI].sababTa2gil=TEMP_SABAB;ap.jalsat[jI].halat='متداول';}else ap.jalsat.push({tarikh:cleanDate(lastSearchDate),ta2gil:cleanDate(fmt),qarar:txt,sababTa2gil:TEMP_SABAB,halat:'متداول'});
+  if(!ap.jalsat.find(j=>datesEqual(cleanDate(j.tarikh),cleanDate(fmt)))){ap.jalsat.push({tarikh:cleanDate(fmt),qarar:'',ta2gil:'',halat:isTahqiq?'تحقيق':'متداول'});}
+  ap.tar=cleanDate(fmt);ap.galsaQadima=cleanDate(fmt);ap.galsaAsasia=cleanDate(fmt);ap.halat=isTahqiq?'تحقيق':detectHalat(txt);
+  o.j.ta2gil=cleanDate(fmt);o.j.qarar=txt;o.j.sababTa2gil=TEMP_SABAB;
+  renderTable(currentList, lastSearchDate);selectRow(currentIdx);
+  LAST={id:ap.id,raqm:ap.raqm,sana:ap.sana,mostanef:ap.mostanef||'',qarar:txt,date:fmt,sabab:TEMP_SABAB,backup:backup,type:'ta2gil'};
+  saveData();setTimeout(()=>{autoNext();},300);
+}
+function doHagzCode(code){
+  var fmt=getTripleDate('hagz');if(!fmt){alert('اكتب تاريخ الحجز');return;}
+  var o=currentList[currentIdx];var ap=DATA.find(a=>a.id==o.apId);if(!ap) return;
+  var backup=JSON.parse(JSON.stringify(ap));
+  var cleanFmt=cleanDate(fmt);
+  var decision='حجز للحكم';
+  var jI=ap.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){ap.jalsat[jI].ta2gil=cleanFmt;ap.jalsat[jI].qarar=decision;ap.jalsat[jI].sababTa2gil='حجز للحكم';ap.jalsat[jI].halat='متداول';}else{ap.jalsat.push({tarikh:cleanDate(lastSearchDate),ta2gil:cleanFmt,qarar:decision,sababTa2gil:'حجز للحكم',halat:'متداول'});}
+  if(!ap.jalsat.find(j=>datesEqual(cleanDate(j.tarikh),cleanFmt))){ap.jalsat.push({tarikh:cleanFmt,qarar:decision,ta2gil:'',isMahgoz:true,code:code,halat:'محجوز للحكم'});}
+  ap.code=code;ap.tar=cleanFmt;ap.galsaQadima=cleanFmt;ap.galsaAsasia=cleanFmt;ap.tarikhHokm=cleanFmt;ap.qararHokm=decision;ap.halat='متداول';
+  AHKAM = AHKAM.filter(a=>!(a.id==ap.id && datesEqual(a.tarikhHokm, cleanFmt)));
+  AHKAM.push({id:ap.id,raqm:ap.raqm,sana:ap.sana,raqmDisplay:ap.raqm+' / '+ap.sana,mostanef:ap.mostanef||'',ded:ap.ded||'',tarikhHokm:cleanFmt,code:code,qarar:decision,galsaAslia:lastSearchDate});
+  o.j.ta2gil=cleanFmt;o.j.qarar=decision;o.j.sababTa2gil='حجز للحكم';
+  renderTable(currentList, lastSearchDate);selectRow(currentIdx);
+  LAST={id:ap.id,raqm:ap.raqm,sana:ap.sana,mostanef:ap.mostanef||'',qarar:decision,date:cleanFmt,sabab:'حجز للحكم',backup:backup,type:'hokm',code:code};
+  localStorage.setItem('D32_V3',JSON.stringify(DATA));localStorage.setItem('D32_FINAL',JSON.stringify(DATA));localStorage.setItem('D32_AHKAM',JSON.stringify(AHKAM));localStorage.setItem('D32_LAST',JSON.stringify(LAST));updateCounts();
+  setTimeout(()=>{autoNext();},300);
+}
+function doKaanLamYakun(){
+  var o=currentList[currentIdx];var ap=DATA.find(a=>a.id==o.apId);if(!ap)return;
+  var backup=JSON.parse(JSON.stringify(ap));
+  var hokmDate=lastSearchDate;
+  var decision='اعتبار كأن لم يكن';
+  var jI=ap.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){ap.jalsat[jI].qarar=decision;ap.jalsat[jI].sababTa2gil='كأن لم يكن';ap.jalsat[jI].halat='متداول';}else{ap.jalsat.push({tarikh:cleanDate(lastSearchDate),qarar:decision,sababTa2gil:'كأن لم يكن',halat:'متداول'});}
+  AHKAM = AHKAM.filter(a=>!(a.id==ap.id && datesEqual(a.tarikhHokm, cleanDate(hokmDate))));
+  AHKAM.push({id:ap.id,raqm:ap.raqm,sana:ap.sana,raqmDisplay:ap.raqm+' / '+ap.sana,mostanef:ap.mostanef||'',ded:ap.ded||'',tarikhHokm:cleanDate(hokmDate),code:'',qarar:'اعتبار كأن لم يكن',galsaAslia:lastSearchDate});
+  o.j.qarar=decision;o.j.sababTa2gil='كأن لم يكن';
+  renderTable(currentList, lastSearchDate);selectRow(currentIdx);
+  LAST={id:ap.id,raqm:ap.raqm,sana:ap.sana,mostanef:ap.mostanef||'',qarar:decision,date:hokmDate,sabab:'كأن لم يكن',backup:backup,type:'hokm'};
+  localStorage.setItem('D32_V3',JSON.stringify(DATA));localStorage.setItem('D32_FINAL',JSON.stringify(DATA));localStorage.setItem('D32_AHKAM',JSON.stringify(AHKAM));localStorage.setItem('D32_LAST',JSON.stringify(LAST));updateCounts();
+  document.getElementById('hokmDropdown').style.display='none';
+  setTimeout(()=>{autoNext();},300);
+}
+function doShatb(){
+  var o=currentList[currentIdx];var ap=DATA.find(a=>a.id==o.apId);var backup=JSON.parse(JSON.stringify(ap));
+  var jI=ap.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){ap.jalsat[jI].qarar='شطب';ap.jalsat[jI].sababTa2gil='شطب';ap.jalsat[jI].halat='متداول';}else ap.jalsat.push({tarikh:cleanDate(lastSearchDate),qarar:'شطب',ta2gil:'',sababTa2gil:'شطب',halat:'متداول'});
+  ap.halat='شطب';o.j.qarar='شطب';o.j.sababTa2gil='شطب';o.j.halat='متداول';
+  renderTable(currentList, lastSearchDate);selectRow(currentIdx);
+  LAST={id:ap.id,raqm:ap.raqm,sana:ap.sana,mostanef:ap.mostanef||'',qarar:'شطب',date:lastSearchDate,sabab:'شطب',backup:backup,type:'shatb'};
+  saveData();setTimeout(()=>{autoNext();},300);
+}
+function openDammModal(){if(!currentList.length){alert('ابحث أولا');return;}var curr=currentList[currentIdx].ap;document.getElementById('dammInfo').innerHTML='سيتم ضم: '+toArText(curr.raqm+' / '+curr.sana)+' - رول '+toAr(currentIdx+1);var sel=document.getElementById('dammSelect');sel.innerHTML='';currentList.forEach((o,i)=>{if(o.apId==curr.id) return;if(o.ap.dammTo) return;var opt=document.createElement('option');opt.value=o.apId;opt.textContent='رول '+toAr(i+1)+' - '+o.ap.raqm+' / '+o.ap.sana+' - '+((o.ap.mostanef||'').substring(0,20));sel.appendChild(opt);});document.getElementById('dammModal').style.display='flex';}
+function doDamm(){
+  var targetId=parseInt(document.getElementById('dammSelect').value);if(!targetId){alert('اختر الرول');return;}
+  var srcObj=currentList[currentIdx];var src=srcObj.ap;var tgt=DATA.find(a=>a.id==targetId);if(!tgt){alert('الرول غير موجود');return;}
+  if(src.id==tgt.id){alert('لا يمكن ضم الرول لنفسه');return;}
+  var targetRollIdx=currentList.findIndex(x=>x.apId==targetId);var targetRollNo=targetRollIdx>=0?targetRollIdx+1:'?';
+  var backupSrc=JSON.parse(JSON.stringify(src));
+  var qararDamm='ضم للاستئناف رقم '+tgt.raqm+' / '+tgt.sana+' رول '+targetRollNo+' جلسة اليوم';
+  var jI=src.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){src.jalsat[jI].qarar=qararDamm;src.jalsat[jI].sababTa2gil='ضم';src.jalsat[jI].halat='متداول';}else{src.jalsat.push({tarikh:cleanDate(lastSearchDate),qarar:qararDamm,ta2gil:'',sababTa2gil:'ضم',halat:'متداول'});}
+  src.dammTo=tgt.id;src.dammDate=cleanDate(lastSearchDate);src.halat='متداول';src.zawgy=0;
+  if(!tgt.dammList) tgt.dammList=[];tgt.dammList.push({raqm:src.raqm,sana:src.sana,id:src.id,dammDate:cleanDate(lastSearchDate)});
+  tgt.zawgy=2;tgt.halat='متداول';
+  document.getElementById('dammModal').style.display='none';
+  LAST={id:src.id,raqm:src.raqm,sana:src.sana,mostanef:src.mostanef||'',qarar:qararDamm,date:lastSearchDate,sabab:'ضم',backup:backupSrc,type:'damm'};
+  saveData();
+  setTimeout(()=>{if(currentIdx < currentList.length-1){currentIdx++;selectRow(currentIdx);}else{alert('تم الضم');currentIdx=0;if(currentList.length>0)selectRow(0);}},200);
+}
+function saveKhobara(){
+  var f1=getTripleDate('kh1'),f2=getTripleDate('kh2');if(!f1||!f2){alert('اكتب التاريخين');return;}
+  var o=currentList[currentIdx],ap=DATA.find(a=>a.id==o.apId);if(!ap)return;
+  var bk=JSON.parse(JSON.stringify(ap));
+  var keyword=curKhobaraType;
+  var decision='إحالة لل'+keyword;
+  var jI=ap.jalsat.findIndex(j=>datesEqual(cleanDate(j.tarikh),lastSearchDate));
+  if(jI>=0){ap.jalsat[jI].ta2gil=cleanDate(f1);ap.jalsat[jI].qarar=decision;ap.jalsat[jI].sababTa2gil=keyword;ap.jalsat[jI].halat='متداول';}else ap.jalsat.push({tarikh:cleanDate(lastSearchDate),ta2gil:cleanDate(f1),qarar:decision,sababTa2gil:keyword,halat:'متداول'});
+  var f1o=ap.jalsat.find(j=>datesEqual(cleanDate(j.tarikh),cleanDate(f1)));
+  if(!f1o){ap.jalsat.push({tarikh:cleanDate(f1),qarar:'جلسة '+keyword+' عدم سداد',ta2gil:cleanDate(f2),sababTa2gil:keyword,halat:keyword,kh1:f1,kh2:f2});}
+  else{f1o.qarar='جلسة '+keyword+' عدم سداد';f1o.ta2gil=cleanDate(f2);f1o.halat=keyword;f1o.kh1=f1;f1o.kh2=f2;}
+  var f2o=ap.jalsat.find(j=>datesEqual(cleanDate(j.tarikh),cleanDate(f2)));
+  if(!f2o){ap.jalsat.push({tarikh:cleanDate(f2),qarar:'جلسة '+keyword+' سداد',ta2gil:'',sababTa2gil:keyword,halat:keyword});}
+  else{f2o.qarar='جلسة '+keyword+' سداد';f2o.halat=keyword;}
+  ap.galsaAsasia=cleanDate(f1);ap.tar=cleanDate(f1);ap.galsaQadima=cleanDate(f1);ap.halat=keyword;ap.khobaraInfo={kh1:f1,kh2:f2,type:keyword};
+  if(ap.zawgy==0) ap.zawgy=1;o.j.ta2gil=cleanDate(f1);o.j.qarar=decision;o.j.sababTa2gil=keyword;
+  renderTable(currentList,lastSearchDate);selectRow(currentIdx);
+  LAST={id:ap.id,raqm:ap.raqm,sana:ap.sana,mostanef:ap.mostanef||'',qarar:decision,date:f1,sabab:keyword,backup:bk,type:'khobara'};
+  saveData();document.getElementById('khobaraModal').style.display='none';setTimeout(()=>{autoNext();},300);
+}
+function undoLast(){if(!LAST||!LAST.backup){alert('لا يوجد');return;}if(!confirm('تراجع عن '+LAST.raqm+' / '+LAST.sana+' ؟'))return;var idx=DATA.findIndex(a=>a.id==LAST.id);if(idx>=0)DATA[idx]=LAST.backup;if(LAST.type=='hokm'){AHKAM=AHKAM.filter(a=>!(a.id==LAST.id && datesEqual(a.tarikhHokm, cleanDate(LAST.date))));}LAST=null;saveData();searchS();}
+function printRolls(){if(!currentList.length){alert('ابحث أولا');return;}var rows='';currentList.forEach((o)=>{var ap=o.ap,j=o.j;rows+='<tr><td>1</td><td>'+toArText(getRaqumDisplay(ap,lastSearchDate))+'</td><td>'+(ap.mostanef||'')+'</td><td>'+(ap.ded||'')+'</td><td>'+toArText(ap.code||'')+'</td><td>'+toArText(j.ta2gil||'')+'</td><td>'+(j.qarar||'')+'</td></tr>';});var w=window.open('','_blank');w.document.write('<html dir=rtl><head><meta charset=utf-8><style>table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:4px;font-size:11px;text-align:center}</style></head><body><h3 style=text-align:center>رول '+toArText(formatYMD(lastSearchDate))+' - د32</h3><table><tr><th>رول</th><th>رقم</th><th>المستأنف</th><th>ضده</th><th>كود</th><th>التأجيل</th><th>القرار</th></tr>'+rows+'</table><script>window.print()<\/script></body></html>');w.document.close();}
+function showStats(){if(!currentList.length){alert('ابحث أولا');return;}var counts={},total=currentList.length;currentList.forEach(o=>{var s=o.j.sababTa2gil||'غير محدد';counts[s]=(counts[s]||0)+1;});var html='';Object.keys(counts).sort().forEach(k=>{html+='<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #ddd"><span>'+k+'</span><b>'+toAr(counts[k])+'</b></div>';});var sum=0;Object.values(counts).forEach(v=>sum+=v);html+='<div style="margin-top:8px;padding:8px;background:'+(sum==total?'#d4edda':'#f8d7da')+';text-align:center;font-weight:bold">المجموع '+toAr(sum)+' / '+toAr(total)+' '+(sum==total?'مطابق ✅':'غير مطابق ❌')+'</div>';document.getElementById('statsBody').innerHTML=html;document.getElementById('statsModal').style.display='flex';}
+document.getElementById('decisionText').addEventListener('input',function(){if(!this.value.trim()){TEMP_SABAB='';return;}if(!TEMP_SABAB){var first=this.value.split(' و ')[0]||this.value;TEMP_SABAB=first.replace(/^[ل]+/,'').trim().substring(0,40);}});
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>كشف - د 32</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Tahoma;margin:0;padding:8px;direction:rtl;background:#fff}
+.card{border:1px solid #000;padding:8px;margin-bottom:8px}
+.btn{padding:7px 12px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px}
+.btn-navy{background:#0f1f3a;color:#fff}.btn-green{background:#0a7a42;color:#fff}.btn-blue{background:#2563eb;color:#fff}.btn-gold{background:#C9A227}
+#printArea{display:flex;flex-direction:column;min-height:97vh}
+#headerBox{text-align:center;border-bottom:3px double #000;padding-bottom:6px}
+#header1{font-weight:bold;font-size:15px}
+#header2{font-weight:bold;font-size:14px;margin-top:4px}
+#out{flex:1}
+table{width:100%;border-collapse:collapse}
+th{border:1px solid #000;text-align:center;background:#FF8C00!important;color:#000!important;font-size:12px;padding:4px;height:28px!important}
+td{border:1px solid #000;text-align:center;font-size:12px;padding:2px;background:#fff}
+.col-m{width:35px}
+.col-m-print{background:#FF8C00!important;color:#000!important;font-weight:bold}
+.col-code{width:40px!important;background:#fff!important;font-weight:bold;color:#000!important}
+.sep-row td{background:#e0f2f1!important;font-weight:bold;border:2px solid #000}
+@media print{.no-print{display:none!important}@page{margin:7mm} *{-webkit-print-color-adjust:exact!important; print-color-adjust:exact!important}}
+</style>
+</head>
+<body>
+
+<div class="card no-print" style="background:#eee;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+تاريخ:
+<input id="d" type="number" style="width:50px" placeholder="يوم"> /
+<input id="m" type="number" style="width:50px" placeholder="شهر"> /
+<input id="y" type="number" style="width:70px" placeholder="سنة">
+<button class="btn btn-navy" id="btnS">بحث</button>
+<button class="btn btn-green" id="b1">نسخ</button>
+<button class="btn btn-blue" id="b2">ميكروفيلم</button>
+<button class="btn btn-gold" id="b3">رسوم (قطعي فقط)</button>
+<span id="dbg" style="color:red;font-weight:bold"></span>
+</div>
+
+<div id="printArea">
+<div id="headerBox">
+<div id="header1">محكمة استئناف القاهرة - الدائرة <span id="dairaNo">٣٢</span> - استئناف عالي</div>
+<div id="header2">كشف تسليم احكام <span id="typeSpan">لقسم النسخ</span> - جلسة <span id="dateSpan"></span></div>
+</div>
+<div id="out"><div style="text-align:center;padding:30px;color:#888">ادخل التاريخ واضغط بحث</div></div>
+</div>
+
+<script>
+var DAIRA='32';
+function toAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function toArText(s){return String(s||'').replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function clean(s){if(!s) return ''; s=String(s).replace(/-/g,'/'); var m=s.match(/\d+/g); if(!m||m.length<3) return ''; var d,mo,ye; if(m[0].length==4){ye=m[0];mo=m[1];d=m[2];}else{d=m[0];mo=m[1];ye=m[2];if(ye.length==2) ye='20'+ye;} return ye+'/'+String(mo).padStart(2,'0')+'/'+String(d).padStart(2,'0');}
+function getRaqm(x){return (x.raqm||'').toString().trim();}
+function getSana(x){return (x.sana||'').toString().trim();}
+function getCode(x){return (x.code||'').toString().trim().toUpperCase();}
+function getQar(x){return x.qar||x.mantouq||'';}
+function isI3ada(q){return String(q).includes('إعادة للمرافعة');}
+function isTamhidy(q){q=String(q); if(isI3ada(q)) return false; return q.includes('تحقيق')||q.includes('استجواب')||q.includes('خبراء')||q.includes('خبير')||q.includes('شرعي')||q.includes('وقف');}
+function getCategory(q){if(isI3ada(q)) return 2; if(isTamhidy(q)) return 1; return 0;}
+function getCodeOrder(c){c=(c||'').toUpperCase().trim(); if(!c) return 999; return c.charCodeAt(0);}
+
+var DATA=[];
+try{DATA=JSON.parse(localStorage.getItem('D32_AHKAM')||'[]');}catch(e){DATA=[]}
+var CUR_ALL=[], CUR_QAT3I=[];
+document.getElementById('dairaNo').textContent=toAr(DAIRA);
+// السنة الحالية فقط افتراضية
+document.getElementById('y').value=new Date().getFullYear();
+
+function doSearch(){
+var dd=document.getElementById('d').value;
+var mm=document.getElementById('m').value;
+var yy=document.getElementById('y').value;
+if(!dd||!mm||!yy){alert('ادخل اليوم والشهر والسنة');return;}
+var target=yy+'/'+String(mm).padStart(2,'0')+'/'+String(dd).padStart(2,'0');
+target=clean(target);
+var displayDate=yy+'/'+mm+'/'+dd;
+
+var filtered=[];
+for(var i=0;i<DATA.length;i++){
+var t=clean(DATA[i].tarHokm||DATA[i].tarikhHokm||'');
+if(t==target) filtered.push(DATA[i]);
+}
+filtered=filtered.filter(function(x){return!isI3ada(getQar(x));});
+filtered.sort(function(a,b){
+var ca=getCategory(getQar(a)), cb=getCategory(getQar(b));
+if(ca!=cb) return ca-cb;
+var oa=getCodeOrder(getCode(a)), ob=getCodeOrder(getCode(b));
+if(oa!=ob) return oa-ob;
+return (parseInt(getRaqm(a))||0)-(parseInt(getRaqm(b))||0);
+});
+CUR_ALL=filtered;
+CUR_QAT3I=filtered.filter(function(x){return getCategory(getQar(x))==0;});
+document.getElementById('dbg').textContent='الكلي: '+toAr(DATA.length)+' | معروض: '+toAr(filtered.length);
+document.getElementById('dateSpan').textContent=toArText(displayDate);
+render(CUR_ALL,false);
+}
+
+function render(list, onlyQat3i){
+if(list.length==0){document.getElementById('out').innerHTML='<div style="text-align:center;padding:20px">لا يوجد احكام في هذا التاريخ</div>';return;}
+var display=[];
+if(onlyQat3i){for(var i=0;i<list.length;i++) display.push({type:'data', data:list[i]});}
+else{
+var qat=[], tam=[];
+for(var i=0;i<list.length;i++){if(getCategory(getQar(list[i]))==0) qat.push(list[i]); else tam.push(list[i]);}
+for(var i=0;i<qat.length;i++) display.push({type:'data', data:qat[i]});
+if(qat.length>0 && tam.length>0) display.push({type:'sep'});
+for(var i=0;i<tam.length;i++) display.push({type:'data', data:tam[i]});
+}
+var per=Math.ceil(display.length/3);
+var pageH=760;
+var rowH=Math.floor(pageH/per);
+if(rowH<22) rowH=22;
+if(rowH>50) rowH=50;
+var styleH='height:'+rowH+'px;';
+var html='<table style="margin-top:6px"><tr>';
+var counter=1;
+for(var col=0;col<3;col++){
+html+='<td width="33%" valign="top" style="padding:0 2px"><table>';
+html+='<tr><th style="width:35px">م</th><th>رقم الاستئناف</th><th style="width:40px">عضو</th></tr>';
+var slice=display.slice(col*per,(col+1)*per);
+for(var r=0;r<slice.length;r++){
+if(slice[r].type=='sep'){
+html+='<tr class="sep-row"><td colspan="3" style="'+styleH+'">الاحكام التمهيدية</td></tr>';
+}else{
+html+='<tr><td class="col-m-print" style="'+styleH+'">'+toAr(counter)+'</td><td style="'+styleH+'">'+toArText(getRaqm(slice[r].data)+' / '+getSana(slice[r].data))+'</td><td class="col-code" style="'+styleH+'">'+toArText(getCode(slice[r].data))+'</td></tr>';
+counter++;
+}
+}
+for(var f=slice.length; f<per; f++){
+html+='<tr><td class="col-m-print" style="'+styleH+'">'+toAr(counter)+'</td><td style="'+styleH+'">&nbsp;</td><td class="col-code" style="'+styleH+'">&nbsp;</td></tr>';
+counter++;
+}
+html+='</table></td>';
+}
+html+='</tr></table>';
+document.getElementById('out').innerHTML=html;
+}
+
+function doPrint(type){
+if(CUR_ALL.length==0){alert('ابحث اولا');return;}
+document.getElementById('typeSpan').textContent=type;
+if(type=='لمراجعة الرسوم'){
+render(CUR_QAT3I,true);
+setTimeout(function(){window.print(); setTimeout(function(){render(CUR_ALL,false); document.getElementById('typeSpan').textContent='لقسم النسخ';},300);},200);
+}else{
+render(CUR_ALL,false);
+window.print();
+}
+}
+
+document.getElementById('btnS').onclick=doSearch;
+document.getElementById('b1').onclick=function(){doPrint('لقسم النسخ');};
+document.getElementById('b2').onclick=function(){doPrint('لقسم الميكروفيلم');};
+document.getElementById('b3').onclick=function(){doPrint('لمراجعة الرسوم');};
+</script>
+</body>
+</html>
