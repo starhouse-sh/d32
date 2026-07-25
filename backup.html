@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نقل بيانات د32</title>
+<style>
+body{font-family:Tahoma;background:#f5f6fa;padding:20px;max-width:600px;margin:auto}
+.card{background:#fff;padding:20px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1);margin-bottom:20px}
+.btn{width:100%;padding:15px;border:0;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px 0}
+.btn-green{background:#27ae60;color:#fff}
+.btn-blue{background:#2980b9;color:#fff}
+textarea{width:100%;height:150px;border-radius:10px;border:1px solid #ddd;padding:10px}
+</style>
+</head>
+<body>
+<h2 style="text-align:center">🔄 نقل بيانات د32</h2>
+<div class="card">
+<h3>1️⃣ على اللاب - تصدير:</h3>
+<button class="btn btn-green" onclick="exportData()">📤 تصدير وتحميل ملف</button>
+<textarea id="txt"></textarea>
+</div>
+<div class="card">
+<h3>2️⃣ على الموبايل - استيراد:</h3>
+<input type="file" id="fileIn" style="width:100%;padding:10px;border:1px dashed #2980b9;border-radius:8px">
+<button class="btn btn-blue" onclick="importFromFile()">📥 استيراد من الملف</button>
+<div id="status" style="text-align:center;font-weight:bold;margin-top:10px"></div>
+</div>
+<script>
+function exportData(){
+  const data=JSON.stringify(localStorage);
+  document.getElementById('txt').value=data;
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='d32_backup.json';
+  a.click();
+}
+function importFromFile(){
+  const file=document.getElementById('fileIn').files[0];
+  if(!file)return alert('اختار الملف');
+  const r=new FileReader();
+  r.onload=e=>{
+    const obj=JSON.parse(e.target.result);
+    for(let k in obj)localStorage.setItem(k,obj[k]);
+    document.getElementById('status').innerHTML='✅ تم! جاري فتح النظام...';
+    setTimeout(()=>location.href='./index.html',1500);
+  };
+  r.readAsText(file);
+}
+</script>
+</body>
+</html>
